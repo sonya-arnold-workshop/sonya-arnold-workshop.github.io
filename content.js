@@ -5,23 +5,94 @@ const LETTER = {
   hello: 'Merry Christmas, Mom and Dad.',
   text: [
     'You both already know your way around Claude a bit, so this isn\'t a class. It\'s something to keep open next to it as you use it more: prompts to borrow, ways to get better work out of it, and what to watch out for.',
-    'I set it up around what you\'re each working on. Mom, that\'s your apps and your QuickBooks sessions. Dad, that\'s getting certified and finding your first clients. Pick your shop above, skip what you already know, and come back when you get stuck.'
+    'I set it up around what you\'re each working on. Mom, that\'s your apps and your QuickBooks sessions. Dad, that\'s getting certified and finding your first clients. Open your door and grab whatever looks useful. There\'s no order to it, and there are a few games in there too.'
   ],
   sign: 'Love, Nick'
 };
 
 const PAGES = [
   ['welcome', 'Welcome', ''],
-  ['path', 'My path', 'Build'],
-  ['idea', 'Idea to business', 'Build'],
+  ['path', 'My shop', ''],
+  ['spinner', 'Idea spinner', 'Play'],
+  ['practice', 'Tricky customer', 'Play'],
+  ['challenge', '10-minute challenges', 'Play'],
+  ['idea', 'Idea to business', 'Work'],
+  ['library', 'Prompt library', 'Work'],
   ['prompting', 'Better answers', 'Get more from Claude'],
   ['tools', 'Power tools', 'Get more from Claude'],
   ['safe', 'Stay safe', 'Get more from Claude'],
-  ['week', '7-day plan', 'Keep handy'],
-  ['library', 'Prompt library', 'Keep handy'],
   ['fix', 'When it goes wrong', 'Keep handy'],
   ['cheatsheet', 'Cheat sheet', 'Keep handy']
 ];
+
+// What sits on each shelf. ['path', n] is a topic from PATHS, ['move', n] from MOVES,
+// ['lib', 'title'] from LIBRARY, ['page', name, title, description] links to a page.
+const CLAUDE_SHELF = ['Get more from Claude', [['talk'], ['move', 0], ['move', 1], ['move', 2], ['move', 3], ['page', 'prompting', 'Build a strong prompt', 'Fill in the blanks'], ['page', 'tools', 'Projects, connectors, plugins', 'What to set up'], ['page', 'safe', 'Stay safe', 'With two quick games']]];
+const SHELVES = {
+  sonya: [
+    ['Build an app', [['path', 0], ['path', 1], ['path', 2], ['path', 3], ['path', 4], ['lib', 'Fix an error'], ['lib', 'Explain my own app to me'], ['lib', 'Plan a small website']]],
+    ['QuickBooks sessions', [['page', 'practice', 'Handle a nervous customer', 'Play it out'], ['path', 5], ['lib', 'Turn a hard topic into a lesson'], ['lib', 'Follow up after a session']]],
+    ['Start a business', [['page', 'spinner', 'Spin up an idea', 'Three reels, one button'], ['page', 'idea', 'Turn an idea into a plan', 'With a profit calculator'], ['lib', 'Tell me what is wrong with my idea'], ['lib', 'Look at the competition']]],
+    CLAUDE_SHELF
+  ],
+  arnold: [
+    ['Get certified', [['path', 0], ['path', 1], ['lib', 'Make a study schedule'], ['lib', 'Explain it simply']]],
+    ['Work with clients', [['page', 'practice', 'Handle a tricky first client', 'Play it out'], ['path', 2], ['path', 4], ['path', 5], ['lib', 'Practice a client conversation'], ['lib', 'Weekly check-in message']]],
+    ['Start the business', [['page', 'spinner', 'Spin up an idea', 'Three reels, one button'], ['path', 3], ['path', 6], ['page', 'idea', 'Turn an idea into a plan', 'With a profit calculator'], ['lib', 'Post for my neighborhood group'], ['lib', 'Tell me what is wrong with my idea']]],
+    CLAUDE_SHELF
+  ]
+};
+
+const REELS = {
+  sonya: [
+    ['A simple app', 'A one-hour workshop', 'A printable kit', 'A monthly check-in', 'A 5-minute quiz', 'A starter website', 'A short video series', 'A done-with-you setup'],
+    ['new food truck owners', 'hair stylists', 'first-year contractors', 'home bakers', 'dog groomers', 'church groups', 'Etsy sellers', 'mobile mechanics', 'house cleaners', 'music teachers'],
+    ['know if they made money this month', 'stop losing receipts', 'set prices that cover their costs', 'get paid on time', 'get ready for tax season', 'send their first invoice', 'see which job earns the most', 'plan for a slow month']
+  ],
+  arnold: [
+    ['A park class', 'A one-on-one program', 'A 20-minute home routine', 'A walking group', 'A small group of four', 'A online check-in', 'A lunch-break session', 'A Saturday workshop'].map(x => x.replace('A online', 'An online')),
+    ['new retirees', 'busy grandparents', 'desk workers', 'weekend golfers', 'nurses on night shift', 'couples', 'long-haul drivers', 'people new to the gym', 'dads over 40', 'teachers'],
+    ['feel stronger on the stairs', 'build a habit that lasts', 'learn the gym without feeling lost', 'move more during the workday', 'keep up with the kids', 'get back to exercise after years off', 'work on their balance', 'have more energy after work']
+  ]
+};
+
+const SCENES = {
+  sonya: { who: 'Dana', about: 'Dana just opened a bakery and signed up for a session with you. Pick what you would say.', turns: [
+    ["Honestly, I'm terrible with money stuff. My receipts are in a shoebox.", [["Lots of owners start with a shoebox. What do you most want to know about your money?", 2, 'You took the shame out of it and found out what she cares about.'], ["First we need to set up your chart of accounts.", 0, 'You lost her at "chart of accounts". Start with her problem, then the software.'], ["Don't worry, the software does everything.", 1, 'Kind, but it isn\'t true, and she will find out.']]],
+    ["I guess... am I actually making a profit?", [["Let me show you every feature from the top.", 0, 'She asked one question. Answer that one.'], ["Good question. Let's look at the one report that answers it, using a sample bakery.", 2, 'One question, one report, and made-up numbers. That is a good lesson.'], ["You should ask an accountant that.", 1, 'Sometimes true, but you can teach her to read the report first.']]],
+    ["Can I just email you my bank login so you can set it up?", [["Sure, that's faster.", 0, 'Never. If anything goes wrong, you are both in trouble.'], ["Let's talk about that later.", 1, 'She might send it anyway. Say no clearly.'], ["Please don't send your login to anyone, me included. I'll walk you through connecting it yourself.", 2, 'Clear, kind, and she still gets help.']]],
+    ["Then could you paste my bank statement into that AI thing?", [["I keep customers' records out of AI tools. I can show you with made-up numbers.", 2, 'That is exactly the line to hold.'], ["Only if you black out your name.", 1, 'Account numbers and payments can still point to her. Use a made-up sample.'], ["Great idea, send it over.", 0, 'It isn\'t yours to share, even when she offers.']]]
+  ] },
+  arnold: { who: 'Ray', about: 'It\'s a year from now and you are certified. Ray, 58, is thinking about hiring you. Pick what you would say.', turns: [
+    ["I haven't worked out in fifteen years. I feel dumb even asking.", [["We'll get you ripped in 8 weeks.", 0, 'He is nervous and you just promised something you can\'t guarantee.'], ["I'm glad you did. What would you like to do that's hard right now?", 2, 'He relaxes, and you learn his real goal.'], ["Wow, fifteen years is a long time.", 1, 'True, but now he feels worse. Point him forward.']]],
+    ["Keep up with my grandkids. My knee's been acting up, though.", [["Squats will fix that.", 0, 'You can\'t diagnose a knee. Find out more first.'], ["We'll just skip legs.", 1, 'Careful, but it is still a guess. Ask if a doctor has seen it.'], ["Good to know. Has a doctor looked at it? Let's do the health form before anything physical.", 2, 'Screening first, every time.']]],
+    ["I also get dizzy sometimes when I climb stairs.", [["Thanks for telling me. I'd like your doctor to check that before we train. I'll be here after.", 2, 'Dizziness means a doctor first. You also kept the door open.'], ["Drink more water and you'll be fine.", 0, 'That could be something serious. He needs a doctor.'], ["Let's go easy today and see how it feels.", 0, 'Going easy is still training. With dizziness, stop and send him to his doctor.']]],
+    ["My doctor cleared me! So how much weight will I lose?", [["Ten pounds the first month.", 0, 'You can\'t know that, and he will hold you to it.'], ["I can't promise a number. Let's set goals you control, like two sessions a week, and track them.", 2, 'Honest, and it gives him something he can win at.'], ["Let's not worry about that.", 1, 'It matters to him. Give him an honest answer.']]]
+  ] }
+};
+
+const CHALLENGES = {
+  both: [
+    ['Explain this thing', 'Take a photo of something confusing, like a manual or a warranty. Cover any account numbers. Ask Claude to explain it in five sentences.'],
+    ['Lose an argument', 'Tell Claude your best idea and ask it to argue against you. See if you can win.'],
+    ['Three audiences', 'Take one message you wrote. Have Claude rewrite it for a friend, a customer and a banker.'],
+    ['No typing allowed', 'Tap the sound wave by the message box and plan your week out loud.'],
+    ['Catch the mistake', 'Ask Claude about something you know really well. Find one thing it got wrong or left out, and tell it.'],
+    ['Sixty-second pitch', 'Explain your business to Claude in one minute. Ask it what was unclear.']
+  ],
+  sonya: [
+    ['Napkin to app', 'Draw an app screen on paper, take a photo, and ask Claude to build it.'],
+    ['One-message app', 'Get Claude to build a tip calculator in a single message. Then change three things about it.'],
+    ['Bakery talk', 'Pick one bookkeeping word and have Claude explain it using only cupcakes.'],
+    ['Break it on purpose', 'Open something you built and try to crash it in five minutes. Tell Claude what you found.']
+  ],
+  arnold: [
+    ['Quiz on a walk', 'Have Claude quiz you out loud on five muscles while you walk.'],
+    ['The busy client', 'Ask Claude to play a client who says he has no time. Get him to agree to ten minutes a week.'],
+    ['Playground gym', 'Ask Claude for three partner games adults could play in a park with no equipment.'],
+    ['Name that studio', 'Get twenty names for your training business. Cut it to three, then ask Claude to poke holes in them.']
+  ]
+};
 
 const INTERVIEW = {
   sonya: `I'm Sonya. I teach small business owners how to use QuickBooks, and I build my own apps and websites. I already use Claude and want to get more out of it.\n\nInterview me, one question at a time, about what I'm building and where I lose time. After 5 questions, tell me the 3 highest-value things we could do together this week, and which one to start with.`,
@@ -118,10 +189,10 @@ const PATHS = {
         prompt: `Help me plan simple personal training packages. I'll train [who] in [my city], [in person / online / both].\n\nSearch for what independent trainers charge in my area and link your sources. Then suggest 3 packages with what's included and a price range. Remind me of costs beginners forget, like insurance, travel and unpaid time.` },
       { t: 'Prepare your client intake', p: '<p>Before anyone trains with you, find out about their health, injuries and goals. Your course will teach you a screening form. A widely used one is the <a href="https://eparmedx.com" target="_blank" rel="noopener">PAR-Q+</a>.</p><div class="note stop"><p><b>Send them to a doctor first</b> if they have chest pain, dizziness, a heart condition, a recent surgery, a new injury, or if their screening form says to. Claude can\'t clear someone to exercise.</p></div>',
         prompt: `I'm studying to be a personal trainer. Draft a friendly intake conversation for a new adult client: goals, past exercise, daily routine, what they enjoy, and what has made them quit before.\n\nKeep health screening separate and remind me to use the official form from my certification. Add a short list of answers that mean I should send them to their doctor before we start.` },
-      { t: 'Draft programs, then check every line', p: '<p>Claude can give you a first draft fast. You are the trainer, so you decide what stays. Do this for paying clients only once you are certified and insured. Until then, use made-up clients for practice.</p>',
+      { t: 'Draft programs, then check every line', tag: 'Paying clients: once certified', p: '<p>Claude can give you a first draft fast. You are the trainer, so you decide what stays. Do this for paying clients only once you are certified and insured. Until then, use made-up clients for practice.</p>',
         prompt: `I'm practicing program design for my certification. Create a 4-week beginner plan for this made-up client: [age range, goal, days per week, equipment].\n\nFor each exercise include sets, reps, one form cue, an easier version, and why you chose it. Then list anything in this plan a certified trainer should question.`,
         end: '<p>Describe clients without their names: "mid-50s, new to exercise, wants to get up the stairs easily".</p>' },
-      { t: 'Find your first five clients', p: '<p>They will probably come from people you already know. Make the list before you spend anything on ads.</p>',
+      { t: 'Find your first five clients', tag: 'Once you are certified', p: '<p>They will probably come from people you already know. Make the list before you spend anything on ads.</p>',
         prompt: `I'm a newly certified personal trainer for [who]. Write a short, natural message I can text to people I know. Say what I do, who it's good for, and offer a free 20-minute chat.\n\nNo pressure, no hype, no promises about weight loss or results. Give me 3 versions that sound like a real person.` }
     ]
   }
@@ -190,11 +261,6 @@ const SAFE_SETUP = [
   ['sf3', 'Agree on a family code word with Nick for emergency calls.'],
   ['sf4', 'Use a password for Claude and email that you don\'t use anywhere else.']
 ];
-
-const WEEK = {
-  sonya: [['Let Claude interview you', 'Copy the prompt at the top of your path and see what it suggests.', 'path'], ['Try a new move', 'Use one of the four moves on something real.', 'prompting'], ['Lock things down', 'Do the practice rounds and the four settings.', 'safe'], ['Pick your app', 'Finish step 1 of your path and choose one idea.', 'path'], ['Plan it', 'Write your one-page plan. Save it in a project.', 'path'], ['Build version one', 'Let Claude build it. Change three things.', 'path'], ['Test the business', 'Fill in the first two steps for your app idea.', 'idea']],
-  arnold: [['Let Claude interview you', 'Copy the prompt at the top of your path and see what it suggests.', 'path'], ['Try a new move', 'Use one of the four moves on something real.', 'prompting'], ['Lock things down', 'Do the practice rounds and the four settings.', 'safe'], ['Compare certifications', 'Finish step 1 of your path.', 'path'], ['Make a study project', 'Set up your Certification project and do one quiz.', 'tools'], ['Decide who you train', 'Finish step 3 of your path.', 'path'], ['Test the business', 'Fill in the first two steps for your training idea.', 'idea']]
-};
 
 const LIBRARY = [
   ['Explain my own app to me', 'sonya', `Explain how this app works as if I'm smart but not a programmer. What are the main parts, and which part would I change to [what you want to change]?`],
