@@ -23,7 +23,7 @@ const promptBox = (text, title = 'Copy this into Claude', id = '') => {
 const doneBox = (id, label = 'I finished this') => `<label class="done"><input type="checkbox" data-done="${id}" ${isDone(id) ? 'checked' : ''}> ${label}</label>`;
 const lesson = (n, id, title, body, open) => `<details class="lesson" ${open ? 'open' : ''}><summary><span class="num ${isDone(id) ? 'ok' : ''}" data-num="${id}">${isDone(id) ? '&#10003;' : n}</span><h2>${title}</h2></summary><div class="body">${body}${doneBox(id)}</div></details>`;
 const next = (hash, label) => `<p class="next"><a class="btn" href="#${hash}">Next: ${label}</a></p>`;
-const allIds = () => [...START.map(s => s.id), 'pr1', ...PATHS[who()].steps.map((_, i) => 'pa' + i), ...IDEA.map((_, i) => 'id' + i), 'to1', 'sf0', ...SAFE_SETUP.map(s => s[0])];
+const allIds = () => ['pr1', ...PATHS[who()].steps.map((_, i) => 'pa' + i), ...IDEA.map((_, i) => 'id' + i), 'to1', 'sf0', ...SAFE_SETUP.map(s => s[0])];
 const firstOpen = ids => Math.max(0, ids.findIndex(id => !isDone(id)));
 
 function toast(html) {
@@ -64,19 +64,16 @@ const V = {
     <div class="shops">${shop('sonya', '#a8245a', '#fbe9f0', LAPTOP, "Sonya's")}${shop('arnold', '#1f4fb5', '#e7eefb', WEIGHTS, "Arnold's")}</div></section>
     <div class="page letter"><div>${LETTER.text.map(p => `<p>${p}</p>`).join('')}<p class="sign">${LETTER.sign}</p></div>
     <div><h2 style="margin-top:0">${picked ? 'Where to go' : 'What is inside'}</h2><ul class="steps-mini" style="margin-top:.8rem">
-      <li><a href="#start"><b>Start here</b>A 20-minute refresher, with a few things you may not have tried</a></li>
       <li><a href="#path"><b>${picked ? `${NAMES[picked]}'s path` : 'Your own path'}</b>${picked === 'arnold' ? 'Get certified, then get clients' : picked ? 'Turn an idea into a working app' : 'Steps made for your work'}</a></li>
       <li><a href="#idea"><b>Idea to business</b>Six questions that turn any idea into a plan</a></li>
+      <li><a href="#prompting"><b>Better answers</b>Four moves that get stronger work out of Claude</a></li>
       <li><a href="#week"><b>7-day plan</b>Ten minutes a day if you'd rather be told what to do</a></li></ul></div></div>`;
-  },
-  start() {
-    const o = firstOpen(START.map(s => s.id));
-    return `<div class="page"><h1>Start here</h1><p class="lead">A quick refresher, about 20 minutes in total. Skip anything you already know. Your place is saved on this device.</p>
-    ${START.map((s, i) => lesson(i + 1, s.id, s.title, s.html + (s.prompt ? promptBox(s.prompt[who()]) : '') + (s.after || '') + (s.game ? `<div data-game="${s.game}"></div>` : ''), i === o)).join('')}${next('prompting', 'how to ask')}</div>`;
   },
   prompting() {
     const c = COMPARE[who()], a = S.ask[who()];
-    return `<div class="page"><h1>How to ask</h1><p class="lead">What you type to Claude is called a prompt. A good one has up to four parts. You don't always need all of them.</p>
+    return `<div class="page"><h1>Better answers</h1><p class="lead">You already know how to ask. These get you work you can use with less back-and-forth.</p>
+    <h2>Four moves worth stealing</h2>${MOVES.map((m, i) => `<details class="lesson" ${i ? '' : 'open'}><summary><h3>${m[0]}</h3></summary><div class="body" style="padding-left:0"><p>${m[1]}</p>${promptBox(m[2])}</div></details>`).join('')}
+    <h2>What a strong prompt includes</h2><p>When an answer comes back bland, one of these is usually missing.</p>
     <div class="parts">${PARTS.map(p => `<div><h3>${p[0]}</h3><p>${p[1]}</p></div>`).join('')}</div>
     <h2>See the difference</h2><div class="toggle" role="group" aria-label="Compare prompts"><button type="button" data-cmp="rough" aria-pressed="true">Quick ask</button><button type="button" data-cmp="good" aria-pressed="false">Better ask</button></div>
     <div id="cmp"></div>
@@ -84,21 +81,21 @@ const V = {
     <div class="fields">${[['Ask', 'What do you want?', 'Start with a verb: write, plan, explain, compare'], ['Background', 'What should Claude know?', 'Who you are, who it is for'], ['Limits', 'Anything to include or avoid?', 'Leave blank if not'], ['Format', 'What should it look like?', 'For example: a short list, or an email under 100 words']].map(f => `<label class="f">${f[1]}<small>${f[2]}</small><textarea id="ask-${f[0]}" data-ask="${f[0]}">${esc(a[f[0]])}</textarea></label>`).join('')}
     <label class="done"><input type="checkbox" id="ask-first" data-askfirst ${a.first ? 'checked' : ''}> Have Claude ask me questions first</label></div>
     <div id="built"></div>
-    <h2>Then keep talking</h2><p>The first answer is a draft. These short replies fix most of them. Tap one to copy it.</p>
+    <h2>Quick replies</h2><p>For when a draft is close but not there. Tap one to copy it.</p>
     <div class="filters">${FOLLOWUPS.map(f => { copies.push(f); return `<button type="button" data-copy="${copies.length - 1}">${esc(f)}</button>`; }).join('')}</div>
-    ${doneBox('pr1', 'I built a prompt and tried it')}${next('safe', 'stay safe')}</div>`;
+    ${doneBox('pr1', 'I built a prompt and tried it')}${next('tools', 'power tools')}</div>`;
   },
   safe() {
-    return `<div class="page"><h1>Stay safe</h1><p class="lead">Claude is safe to explore. Most trouble comes from sharing the wrong thing or trusting an answer without checking it.</p>
+    return `<div class="page"><h1>Stay safe</h1><p class="lead">The more you use Claude for real work, the more this matters. Most trouble comes from sharing the wrong thing or trusting an answer without checking it.</p>
     <h2>Never paste these</h2><ul class="no">${SAFE_NEVER.map(s => `<li>${s}</li>`).join('')}</ul>
     <div class="note"><p>${who() === 'sonya' ? '<b>For you, Sonya:</b> customers trust you with their money details. Practice with a made-up bakery and made-up numbers, and follow your employer\'s rules on AI tools.' : '<b>For you, Arnold:</b> clients will tell you about their health. Keep that on your own private forms. Tell Claude "a client with knee pain", never who it is, and send medical questions to their doctor.'}</p></div>
-    <h2>Practice: would you paste it?</h2><div data-game="paste"></div>${doneBox('sf0', 'I did the practice round')}
+    <h2>Practice: would you paste it?</h2><div data-game="paste"></div><h2>Practice: use it or check it?</h2><p>Would you use Claude's answer as it is, or check it first?</p><div data-game="trust"></div>${doneBox('sf0', 'I did both practice rounds')}
     <h2>Six habits worth having</h2><div class="kinds">${SAFE_RULES.map(r => `<div><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('')}</div>
-    <h2>Set these up once</h2><ul class="checks">${SAFE_SETUP.map(s => `<li><label><input type="checkbox" data-done="${s[0]}" ${isDone(s[0]) ? 'checked' : ''}><span>${s[1]}</span></label></li>`).join('')}</ul>${next('path', 'your path')}</div>`;
+    <h2>Set these up once</h2><ul class="checks">${SAFE_SETUP.map(s => `<li><label><input type="checkbox" data-done="${s[0]}" ${isDone(s[0]) ? 'checked' : ''}><span>${s[1]}</span></label></li>`).join('')}</ul>${next('week', 'your 7-day plan')}</div>`;
   },
   path() {
     const p = PATHS[who()], o = firstOpen(p.steps.map((_, i) => 'pa' + i));
-    return `<div class="page"><h1>${p.title}</h1><p class="lead">${p.lead}</p>${p.steps.map((s, i) => lesson(i + 1, 'pa' + i, s.t, s.p + promptBox(s.prompt) + (s.end || ''), i === o)).join('')}${next('idea', 'idea to business')}</div>`;
+    return `<div class="page"><h1>${p.title}</h1><p class="lead">${p.lead}</p>${promptBox(INTERVIEW[who()], 'Not sure where to begin? Let Claude interview you')}${p.steps.map((s, i) => lesson(i + 1, 'pa' + i, s.t, s.p + promptBox(s.prompt) + (s.end || ''), i === o)).join('')}${next('idea', 'idea to business')}</div>`;
   },
   idea() {
     const n = S.step[who()], d = S.idea[who()], last = n >= IDEA.length, empty = !Object.values(d).some(Boolean);
@@ -120,14 +117,14 @@ const V = {
     return `<div class="page"><div class="noprint"><h1>Idea to business</h1><p class="lead">Bring any idea. Answer six short sets of questions, and each one writes a prompt for Claude using your answers.</p>${nav}</div>${body}</div>`;
   },
   tools() {
-    return `<div class="page"><h1>Power tools</h1><p class="lead">Get comfortable with plain chat first. Then add these one at a time, when you feel the need.</p>
+    return `<div class="page"><h1>Power tools</h1><p class="lead">This is where Claude goes from answering questions to doing parts of the job. Add one at a time.</p>
     <div class="kinds">${KINDS.map(k => `<div><h3>${k[0]}</h3><p><b>${k[1]}.</b> ${k[2]}</p><p>${k[3]}</p></div>`).join('')}</div>
     <h2>What I would set up, ${NAMES[who()]}</h2><ol>${SETUPS[who()].map(s => `<li><b>${s[0]}.</b> ${s[1]}</li>`).join('')}</ol>
     <h2>How to add a connector or plugin</h2><ol><li>On your computer, open <a href="https://claude.ai/plugins" target="_blank" rel="noopener">claude.ai/plugins</a>, or click Plugins in the left sidebar.</li><li>Search for the app by name.</li><li>Click Add or Connect, and sign in to that app when it asks.</li><li>Go back to a chat and ask for something small, like "What is on my calendar tomorrow?"</li></ol>
     <p>Buttons move around as Claude is updated. If you can't find something, ask Claude: "Where do I find connectors? Check the help center."</p>
     <div class="note"><p><b>Before you connect anything:</b> add only what you will use. Let Claude read before you let it change things. Choose the "ask me" option for sending, deleting or paying. You can disconnect at any time from the same page.</p></div>
     <h2>Put a project to work</h2>${promptBox(who() === 'sonya' ? `I'm setting up a project for my app. Interview me, one question at a time, then write project instructions I can paste in. Cover: what the app does, who uses it, how I like things explained, and what to never change without asking me.` : `I'm setting up a project for my personal trainer certification. Interview me, one question at a time, then write project instructions I can paste in. Cover: which exam, when it is, how I learn best, and that my textbook always wins if you disagree with it.`)}
-    ${doneBox('to1', 'I set up one of these')}${next('week', 'your 7-day plan')}</div>`;
+    ${doneBox('to1', 'I set up one of these')}${next('safe', 'stay safe')}</div>`;
   },
   week() {
     return `<div class="page"><h1>Your 7-day plan, ${NAMES[who()]}</h1><p class="lead">About ten minutes a day. Miss a day and just pick up where you were.</p>
@@ -233,7 +230,7 @@ document.addEventListener('click', e => {
   else if (d.copy) copy(copies[+d.copy]);
   else if (d.text) copy(d.text);
   else if (d.who) { pick(d.who); draw(true); }
-  else if (d.shop) { t.classList.add('open'); pick(d.shop); setTimeout(() => { location.hash = Object.keys(S.done[d.shop]).length ? 'path' : 'start'; }, 480); }
+  else if (d.shop) { t.classList.add('open'); pick(d.shop); setTimeout(() => { location.hash = 'path'; }, 480); }
   else if (d.cmp) { $$('[data-cmp]').forEach(b => b.setAttribute('aria-pressed', b === t)); drawCompare(d.cmp); }
   else if (d.step) { S.step[who()] = +d.step; save(); draw(true); $('.steps').scrollIntoView({ block: 'start' }); }
   else if ('example' in d) { S.idea[who()] = { ...EXAMPLES[who()] }; save(); draw(true); toast('Example added. Type over it with your own idea.'); }

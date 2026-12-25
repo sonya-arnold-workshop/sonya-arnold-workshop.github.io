@@ -4,7 +4,7 @@
 const LETTER = {
   hello: 'Merry Christmas, Mom and Dad.',
   text: [
-    'You both already know your way around Claude a bit, so this isn\'t a class. It\'s something to keep open next to it as you use it more: prompts to borrow, ways to get better answers, and what to watch out for.',
+    'You both already know your way around Claude a bit, so this isn\'t a class. It\'s something to keep open next to it as you use it more: prompts to borrow, ways to get better work out of it, and what to watch out for.',
     'I set it up around what you\'re each working on. Mom, that\'s your apps and your QuickBooks sessions. Dad, that\'s getting certified and finding your first clients. Pick your shop above, skip what you already know, and come back when you get stuck.'
   ],
   sign: 'Love, Nick'
@@ -12,48 +12,27 @@ const LETTER = {
 
 const PAGES = [
   ['welcome', 'Welcome', ''],
-  ['start', 'Start here', 'Learn'],
-  ['prompting', 'How to ask', 'Learn'],
-  ['safe', 'Stay safe', 'Learn'],
   ['path', 'My path', 'Build'],
   ['idea', 'Idea to business', 'Build'],
-  ['tools', 'Power tools', 'Build'],
+  ['prompting', 'Better answers', 'Get more from Claude'],
+  ['tools', 'Power tools', 'Get more from Claude'],
+  ['safe', 'Stay safe', 'Get more from Claude'],
   ['week', '7-day plan', 'Keep handy'],
   ['library', 'Prompt library', 'Keep handy'],
   ['fix', 'When it goes wrong', 'Keep handy'],
   ['cheatsheet', 'Cheat sheet', 'Keep handy']
 ];
 
-const START = [
-  {
-    id: 'st1', title: 'What Claude is',
-    html: `<p>Claude is an AI assistant you talk to in normal sentences. It can write, explain, plan, search the web, read files and photos you give it, and make documents, spreadsheets and small apps.</p>
-    <p>Think of a very fast new assistant on their first day. They are smart and willing, but they don't know you, your customers or your business until you tell them. They also sometimes say wrong things in a confident voice, so you stay the boss.</p>`
-  },
-  {
-    id: 'st2', title: 'Get in and find your way around',
-    html: `<ol>
-      <li>On your computer, go to <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> and sign in. Use the same account in the Claude app on your phone.</li>
-      <li>Type in the message box and press Enter. That is a chat.</li>
-      <li>Use the + beside the message box to add a file or a photo.</li>
-      <li>Start a new chat for each new topic. Claude does better when one chat is about one thing.</li>
-    </ol>
-    <p><b>Free or paid?</b> Click your name at the bottom left to see your plan. Free is enough for almost everything on this site. Paid mainly gives you more use before you hit a limit, plus extras. Compare them on the <a href="https://claude.com/pricing" target="_blank" rel="noopener">pricing page</a> before you upgrade.</p>`
-  },
-  {
-    id: 'st3', title: 'Let Claude interview you',
-    html: `<p>Copy this, paste it into a new chat, and answer what Claude asks. Don't worry about spelling or getting it perfect.</p>`,
-    prompt: {
-      sonya: `I'm Sonya. I teach small business owners how to use QuickBooks, and I've been building my own apps and websites. I've used Claude a little and want to get more out of it.\n\nAsk me 5 questions, one at a time, about what I want to build and where I get stuck. Then tell me the 3 most useful things you could help me with this week, in plain English.`,
-      arnold: `I'm Arnold. I'm about to start studying for my personal trainer certification, and I want to train adults. I've used Claude a little and want to get more out of it.\n\nAsk me 5 questions, one at a time, about who I want to train and what I'm unsure about. Then tell me the 3 most useful things you could help me with this week, in plain English.`
-    },
-    after: `<p>When the answer comes back, reply to it. Say "make that shorter", "I don't understand the second one", or "no, that's not what I meant". The back-and-forth is where the good results come from.</p>`
-  },
-  {
-    id: 'st4', title: 'Practice: when can you trust it?',
-    html: `<p>Seven quick ones. For each, decide if you would use Claude's answer as it is, or check it first.</p>`,
-    game: 'trust'
-  }
+const INTERVIEW = {
+  sonya: `I'm Sonya. I teach small business owners how to use QuickBooks, and I build my own apps and websites. I already use Claude and want to get more out of it.\n\nInterview me, one question at a time, about what I'm building and where I lose time. After 5 questions, tell me the 3 highest-value things we could do together this week, and which one to start with.`,
+  arnold: `I'm Arnold. I'm about to start studying for my personal trainer certification, and I want to train adults. I already use Claude and want to get more out of it.\n\nInterview me, one question at a time, about who I want to train and what is in my way. After 5 questions, tell me the 3 highest-value things we could do together this week, and which one to start with.`
+};
+
+const MOVES = [
+  ['Show it an example', 'One good example teaches Claude more than a paragraph of description. Paste something you like and say what you like about it.', `Here is an example of what I want: [paste it]. What I like about it is [the tone, the length, the layout].\n\nMake a new one for [your topic] in the same style. Don't copy its wording.`],
+  ['Make it plan before it works', 'For anything big, approve the plan first. Fixing a plan takes seconds. Fixing a finished app takes an evening.', `Before you make anything, show me your plan in 5 steps or fewer. Tell me what you're assuming and where I need to decide. Wait for my OK.`],
+  ['Get a second opinion', 'Claude tends to like what you like. Ask it to argue the other side, in a new chat, so it isn\'t defending its own work.', `Someone sent me this and I need an honest review: [paste it]. What are the 3 weakest points? What would a skeptical customer say? Be direct.`],
+  ['Turn a good chat into a reusable skill', 'When a chat goes really well, save how you got there so you don\'t have to explain it again.', `This worked well. Turn what we did into a skill I can reuse: the steps, my preferences and the mistakes to avoid. Ask me about anything that's unclear first.`]
 ];
 
 const GAMES = {
@@ -109,10 +88,10 @@ const PATHS = {
     lead: 'Six steps. The first five take one app from idea to a real person using it. The last helps with your QuickBooks teaching.',
     steps: [
       { t: 'Pick one small app', p: '<p>Most apps never get finished because they try to do ten things. Choose one person and one job. "Helps a new business owner see if they are ready for QuickBooks" is a good size. "Runs your whole business" is not.</p>',
-        prompt: `I want to build one small, useful web app. My ideas are: [list your ideas].\n\nThe people I know best are small business owners who are new to bookkeeping. For each idea, tell me who would use it, the one job it does, and how hard it is for a beginner to build. Then recommend one, and tell me honestly if any idea is weak.` },
+        prompt: `I want to build one small, useful web app. My ideas are: [list your ideas].\n\nThe people I know best are small business owners who are new to bookkeeping. For each idea, tell me who would use it, the one job it does, and how hard it is to build and keep running. Then recommend one, and tell me honestly if any idea is weak.` },
       { t: 'Plan it on one page before you build', p: '<p>Ten minutes of planning saves hours of redoing. Keep this plan and paste it in whenever you start a new chat about the app.</p>',
         prompt: `Help me plan this app before we build anything: [describe the app in a sentence or two].\n\nAsk me up to 6 questions first. Then write a one-page plan with: who it's for, the one job it does, each screen and what's on it, what happens when someone makes a mistake, and what we are leaving out of version one.` },
-      { t: 'Build version one', p: '<p>Claude can build a working app right in the chat. You will see it beside the conversation and can click around in it. These are called artifacts.</p><p>Change one thing at a time. "Make the button bigger" works better than a list of twelve changes.</p>',
+      { t: 'Build version one', p: '<p>Have Claude build it as an artifact, so you can click around in it beside the chat.</p><p>Change one thing at a time. "Make the button bigger" works better than a list of twelve changes.</p>',
         prompt: `Build version one of this app as an interactive artifact I can click and try. Here is the plan:\n\n[paste your one-page plan]\n\nMake the text large and easy to read, make it work on a phone, and use made-up sample data. After you build it, tell me what to test first.`,
         end: '<div class="note"><p><b>Keep version one simple.</b> Leave out logins, payments and storing customer information. Those need extra security, so get an experienced person to check that part first.</p></div>' },
       { t: 'Try to break it', p: '<p>Test it the way a confused customer would.</p><ul><li>Leave boxes empty and press the button.</li><li>Type words where it wants a number.</li><li>Open it on your phone.</li><li>Do the math by hand once and compare.</li><li>Ask someone to use it while you stay quiet and watch.</li></ul>',
@@ -213,8 +192,8 @@ const SAFE_SETUP = [
 ];
 
 const WEEK = {
-  sonya: [['Let Claude interview you', 'Tell it what you are working on and see what it suggests.', 'start'], ['Learn to ask', 'Build one prompt with the four parts.', 'prompting'], ['Set up safely', 'Do the practice round and the four settings.', 'safe'], ['Pick your app', 'Finish step 1 of your path and choose one idea.', 'path'], ['Plan it', 'Write your one-page plan. Save it in a project.', 'path'], ['Build version one', 'Let Claude build it. Change three things.', 'path'], ['Test the business', 'Fill in the first two steps for your app idea.', 'idea']],
-  arnold: [['Let Claude interview you', 'Tell it what you are working on and see what it suggests.', 'start'], ['Learn to ask', 'Build one prompt with the four parts.', 'prompting'], ['Set up safely', 'Do the practice round and the four settings.', 'safe'], ['Compare certifications', 'Finish step 1 of your path.', 'path'], ['Make a study project', 'Set up your Certification project and do one quiz.', 'tools'], ['Decide who you train', 'Finish step 3 of your path.', 'path'], ['Test the business', 'Fill in the first two steps for your training idea.', 'idea']]
+  sonya: [['Let Claude interview you', 'Copy the prompt at the top of your path and see what it suggests.', 'path'], ['Try a new move', 'Use one of the four moves on something real.', 'prompting'], ['Lock things down', 'Do the practice rounds and the four settings.', 'safe'], ['Pick your app', 'Finish step 1 of your path and choose one idea.', 'path'], ['Plan it', 'Write your one-page plan. Save it in a project.', 'path'], ['Build version one', 'Let Claude build it. Change three things.', 'path'], ['Test the business', 'Fill in the first two steps for your app idea.', 'idea']],
+  arnold: [['Let Claude interview you', 'Copy the prompt at the top of your path and see what it suggests.', 'path'], ['Try a new move', 'Use one of the four moves on something real.', 'prompting'], ['Lock things down', 'Do the practice rounds and the four settings.', 'safe'], ['Compare certifications', 'Finish step 1 of your path.', 'path'], ['Make a study project', 'Set up your Certification project and do one quiz.', 'tools'], ['Decide who you train', 'Finish step 3 of your path.', 'path'], ['Test the business', 'Fill in the first two steps for your training idea.', 'idea']]
 };
 
 const LIBRARY = [
