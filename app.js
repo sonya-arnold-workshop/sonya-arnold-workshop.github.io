@@ -42,7 +42,7 @@ const topics = w => SHELVES[w].map(([name, list]) => [name, list.map(t => topic(
 const boxDone = (t, w = who()) => (t.ids || [t.id]).every(id => S.done[w][id]);
 const idsFor = w => { const keep = copies; const ids = topics(w).flatMap(s => s[1]).flatMap(t => t.ids || [t.id]); copies = keep; return [...new Set([...ids, ...SAFE_SETUP.map(s => s[0])])]; };
 const boxes = list => `<ul>${list.map(t => `<li><a class="box ${boxDone(t) ? 'ok' : ''}" href="#${t.page || 't-' + t.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[t.icon]}"/></svg><span><b>${t.title}</b>${t.tag ? `<small>${t.tag}</small>` : ''}</span>${boxDone(t) ? '<em>Done</em>' : ''}</a></li>`).join('')}</ul>`;
-const film = id => `<figure class="film"><video id="v-${id}" controls preload="none" playsinline poster="${id}.jpg" src="${id}.mp4"></video><figcaption><b>${VIDEOS[id][0]}</b> ${VIDEOS[id][1]}</figcaption></figure>`;
+const film = id => `<figure class="film"><video id="v-${id}" controls preload="none" playsinline poster="${id}.jpg?v=5" src="${id}.mp4?v=5"></video><figcaption><b>${VIDEOS[id][0]}</b> ${VIDEOS[id][1]}</figcaption></figure>`;
 const bulbs = w => { const n = litCount(w); return `<div class="bulbs" role="img" aria-label="${n} of ${LIGHTS} shop lights are on">${Array.from({ length: LIGHTS }, (_, i) => `<i class="${i < n ? 'lit' : ''}"></i>`).join('')}</div>`; };
 
 function toast(html) {
