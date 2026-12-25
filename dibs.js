@@ -5,7 +5,7 @@ function dibs({ mouth = .25, arm = 0, blink = false, look = 0 } = {}) {
   <path d="M110 44V26" fill="none"/><path d="M101 25h18c0-5 6-7 6-14a15 15 0 0 0-30 0c0 7 6 9 6 14z" fill="#fff3c4"/>
   <circle cx="33" cy="92" r="14" fill="#a8245a"/><circle cx="187" cy="92" r="14" fill="#1f4fb5"/>
   <path d="M52 178c-22 8-26 26-24 46" fill="none" stroke-width="19"/><path d="M52 178c-22 8-26 26-24 46" fill="none" stroke="#ffc83d" stroke-width="10"/><circle cx="28" cy="230" r="11" fill="#fff"/>
-  <g class="wave" transform="rotate(${-arm} 168 180)"><path d="M168 180c22 6 26 24 24 44" fill="none" stroke-width="19"/><path d="M168 180c22 6 26 24 24 44" fill="none" stroke="#ffc83d" stroke-width="10"/><circle cx="192" cy="230" r="11" fill="#fff"/></g>
+  <g transform="translate(168 180)"><g class="wave"><g transform="rotate(${-arm}) translate(-168 -180)"><path d="M168 180c22 6 26 24 24 44" fill="none" stroke-width="19"/><path d="M168 180c22 6 26 24 24 44" fill="none" stroke="#ffc83d" stroke-width="10"/><circle cx="192" cy="230" r="11" fill="#fff"/></g></g></g>
   <rect x="96" y="138" width="28" height="20" fill="#8a95a5"/>
   <rect x="68" y="252" width="34" height="26" rx="9" fill="${k}"/><rect x="118" y="252" width="34" height="26" rx="9" fill="${k}"/>
   <rect x="50" y="156" width="120" height="102" rx="22" fill="#fff"/>

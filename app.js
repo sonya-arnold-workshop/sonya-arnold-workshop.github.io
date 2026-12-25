@@ -80,8 +80,8 @@ const WEIGHTS = `<path d="M74 212h60" stroke="#1c2430" stroke-width="8"/><g fill
 const V = {
   welcome() {
     const picked = S.who;
-    return `<section class="street"><h1>${LETTER.hello}</h1><p>${picked ? `Welcome back, ${NAMES[picked]}. ${litCount(picked) ? `You have ${litCount(picked)} of ${LIGHTS} lights on.` : 'Finish things inside to light up your shop.'}` : 'You each have a shop. Open your door to begin.'}</p>
-    <div class="scene">${doors()}<div class="host"><p class="bubble">Hi, I'm Dibs! I look after the shelves. <button type="button" data-play="tour">Watch my one-minute tour</button></p><div class="bot">${dibs({ mouth: .5, arm: 105 })}</div></div></div></section>
+    return `<section class="street"><div class="scene"><div><h1>${LETTER.hello}</h1><p>${picked ? `Welcome back, ${NAMES[picked]}. ${litCount(picked) ? `You have ${litCount(picked)} of ${LIGHTS} lights on.` : 'Finish things inside to light up your shop.'}` : 'You each have a shop. Open your door to begin.'}</p>
+    ${doors()}</div><div class="host"><p class="bubble">Hi, I'm Dibs! I look after the shelves. <button type="button" data-play="tour">Watch my one-minute tour</button></p><div class="bot">${dibs({ mouth: .5, arm: 105 })}</div></div></div></section>
     <div class="page">${film('tour')}</div>
     <div class="page letter"><div>${LETTER.text.map(p => `<p>${p}</p>`).join('')}<p class="sign">${LETTER.sign}</p></div>
     <div><h2 style="margin-top:0">${picked ? 'Where to go' : 'What is inside'}</h2><ul class="steps-mini" style="margin-top:.8rem">

@@ -193,7 +193,6 @@ footer{color:var(--soft);font-size:.9rem;margin-top:2.5rem}
 .box.pick{animation:wig .25s 4 alternate}@keyframes wig{from{rotate:-2.5deg}to{rotate:2.5deg}}
 
 /* street scene, host, video */
-@media(min-width:901px){.scene{margin-top:-7.5rem}.street h1,.street>p{max-width:calc(100% - 19rem)}}
 @media(max-width:640px){.street{background:var(--sky)!important}}
 .scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(12rem,17rem);gap:clamp(1rem,3vw,2.6rem);align-items:end;max-width:74rem}
 .street{background:radial-gradient(ellipse 90px 26px at 74% 74px,#fff 98%,#0000),radial-gradient(ellipse 60px 24px at calc(74% + 50px) 58px,#fff 98%,#0000),radial-gradient(ellipse 80px 22px at 92% 150px,#fff 98%,#0000),var(--sky)}
@@ -203,7 +202,7 @@ footer{color:var(--soft);font-size:.9rem;margin-top:2.5rem}
 .bubble::after{content:"";position:absolute;bottom:-13px;left:50%;width:20px;height:20px;background:#fff;border:solid var(--ink);border-width:0 3px 3px 0;transform:translateX(-50%) rotate(45deg)}
 .bubble button{border:0;background:none;padding:.2rem 0;font-weight:700;color:var(--blue);text-decoration:underline;text-underline-offset:3px;text-align:left;min-height:44px;display:block}
 .bot{width:min(100%,11rem)}.bot svg{display:block;width:100%}
-.wave{animation:wv .5s 6 alternate ease-in-out;transform-box:view-box;transform-origin:168px 180px}@keyframes wv{from{rotate:-9deg}to{rotate:9deg}}
+.wave{animation:wv .5s 6 alternate ease-in-out;transform-origin:0 0}@keyframes wv{from{rotate:-9deg}to{rotate:9deg}}
 .film{margin:1.6rem 0 2rem;max-width:52rem}
 .film video{display:block;width:100%;aspect-ratio:16/9;background:var(--sky);border:4px solid var(--ink);border-radius:14px}
 .film figcaption{margin-top:.6rem;color:var(--soft)}.film b{color:var(--ink)}
