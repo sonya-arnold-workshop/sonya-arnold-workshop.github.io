@@ -27,8 +27,11 @@ const back = () => `<p class="next"><a class="btn" href="#path">Back to ${S.who 
 
 /* A topic is one box on a shelf. */
 const PAGE_DONE = { idea: IDEA.map((_, i) => 'id' + i), prompting: ['pr1'], tools: ['to1'], safe: ['sf0'], practice: ['sc'], spinner: ['sp'] };
-function topic(t, w) {
-  const [kind, a, b, c] = t;
+function topic(t0, w) {
+  const t = t0.slice(0, -1), icon = t0[t0.length - 1], [kind, a, b, c] = t;
+  return { icon, ...build(kind, a, b, c, w) };
+}
+function build(kind, a, b, c, w) {
   if (kind === 'path') { const p = PATHS[w].steps[a]; return { id: 'pa' + a, title: p.t, tag: p.tag, html: p.p + promptBox(p.prompt) + (p.end || '') }; }
   if (kind === 'move') { const m = MOVES[a]; return { id: 'mv' + a, title: m[0], html: `<p>${m[1]}</p>${promptBox(m[2])}` }; }
   if (kind === 'talk') return { id: 'iv', title: 'Let Claude interview you', html: `<p>Good when you know you want help but can't say with what. Answer its questions and it will tell you where to begin.</p>${promptBox(INTERVIEW[w])}` };
@@ -38,6 +41,8 @@ function topic(t, w) {
 const topics = w => SHELVES[w].map(([name, list]) => [name, list.map(t => topic(t, w))]);
 const boxDone = (t, w = who()) => (t.ids || [t.id]).every(id => S.done[w][id]);
 const idsFor = w => { const keep = copies; const ids = topics(w).flatMap(s => s[1]).flatMap(t => t.ids || [t.id]); copies = keep; return [...new Set([...ids, ...SAFE_SETUP.map(s => s[0])])]; };
+const boxes = list => `<ul>${list.map(t => `<li><a class="box ${boxDone(t) ? 'ok' : ''}" href="#${t.page || 't-' + t.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[t.icon]}"/></svg><span><b>${t.title}</b>${t.tag ? `<small>${t.tag}</small>` : ''}</span>${boxDone(t) ? '<em>Done</em>' : ''}</a></li>`).join('')}</ul>`;
+const film = id => `<figure class="film"><video id="v-${id}" controls preload="none" playsinline poster="${id}.jpg" src="${id}.mp4"></video><figcaption><b>${VIDEOS[id][0]}</b> ${VIDEOS[id][1]}</figcaption></figure>`;
 const bulbs = w => { const n = litCount(w); return `<div class="bulbs" role="img" aria-label="${n} of ${LIGHTS} shop lights are on">${Array.from({ length: LIGHTS }, (_, i) => `<i class="${i < n ? 'lit' : ''}"></i>`).join('')}</div>`; };
 
 function toast(html) {
@@ -67,6 +72,7 @@ ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${16 + i * 36} 108h36v26a18 14 0 
 <circle cx="276" cy="256" r="4.500" fill="#ffc83d"/></g>
 <rect x="24" y="276" width="160" height="24" fill="#1c2430" opacity=".25"/>
 </svg></button>`;
+const doors = () => `<div class="shops">${shop('sonya', '#a8245a', '#fbe9f0', LAPTOP, "Sonya's")}${shop('arnold', '#1f4fb5', '#e7eefb', WEIGHTS, "Arnold's")}</div>`;
 const LAPTOP = `<rect x="50" y="180" width="82" height="54" rx="4" fill="#1c2430"/><rect x="56" y="186" width="70" height="42" fill="#fff"/><rect x="62" y="192" width="28" height="7" fill="#a8245a"/><path d="M62 206h56M62 213h56M62 220h36" stroke="#8a95a5" stroke-width="3"/><path d="M40 234h102l6 12H34z" fill="#4d5868"/><rect x="146" y="196" width="26" height="50" rx="4" fill="#1c2430"/><rect x="150" y="202" width="18" height="36" fill="#ffc83d"/>`;
 const WEIGHTS = `<path d="M74 212h60" stroke="#1c2430" stroke-width="8"/><g fill="#1f4fb5"><rect x="58" y="184" width="14" height="56" rx="3"/><rect x="136" y="184" width="14" height="56" rx="3"/></g><g fill="#1c2430"><rect x="46" y="194" width="11" height="36" rx="3"/><rect x="151" y="194" width="11" height="36" rx="3"/></g><path d="M32 250h144" stroke="#4d5868" stroke-width="6"/>`;
 
@@ -75,7 +81,8 @@ const V = {
   welcome() {
     const picked = S.who;
     return `<section class="street"><h1>${LETTER.hello}</h1><p>${picked ? `Welcome back, ${NAMES[picked]}. ${litCount(picked) ? `You have ${litCount(picked)} of ${LIGHTS} lights on.` : 'Finish things inside to light up your shop.'}` : 'You each have a shop. Open your door to begin.'}</p>
-    <div class="shops">${shop('sonya', '#a8245a', '#fbe9f0', LAPTOP, "Sonya's")}${shop('arnold', '#1f4fb5', '#e7eefb', WEIGHTS, "Arnold's")}</div></section>
+    <div class="scene">${doors()}<div class="host"><p class="bubble">Hi, I'm Dibs! I look after the shelves. <button type="button" data-play="tour">Watch my one-minute tour</button></p><div class="bot">${dibs({ mouth: .5, arm: 105 })}</div></div></div></section>
+    <div class="page">${film('tour')}</div>
     <div class="page letter"><div>${LETTER.text.map(p => `<p>${p}</p>`).join('')}<p class="sign">${LETTER.sign}</p></div>
     <div><h2 style="margin-top:0">${picked ? 'Where to go' : 'What is inside'}</h2><ul class="steps-mini" style="margin-top:.8rem">
       <li><a href="#path"><b>Your shelves</b>Browse by topic and take what you need</a></li>
@@ -86,7 +93,7 @@ const V = {
   prompting() {
     const c = COMPARE[who()], a = S.ask[who()];
     return `<div class="page"><h1>Better answers</h1><p class="lead">You already know how to ask. These get you work you can use with less back-and-forth.</p>
-    <h2>Four moves worth stealing</h2>${MOVES.map((m, i) => `<details class="lesson" ${i ? '' : 'open'}><summary><h3>${m[0]}</h3></summary><div class="body" style="padding-left:0"><p>${m[1]}</p>${promptBox(m[2])}</div></details>`).join('')}
+    ${film('ask')}<h2>Moves worth stealing</h2>${MOVES.map((m, i) => `<details class="lesson" ${i ? '' : 'open'}><summary><h3>${m[0]}</h3></summary><div class="body" style="padding-left:0"><p>${m[1]}</p>${promptBox(m[2])}</div></details>`).join('')}
     <h2>What a strong prompt includes</h2><p>When an answer comes back bland, one of these is usually missing.</p>
     <div class="parts">${PARTS.map(p => `<div><h3>${p[0]}</h3><p>${p[1]}</p></div>`).join('')}</div>
     <h2>See the difference</h2><div class="toggle" role="group" aria-label="Compare prompts"><button type="button" data-cmp="rough" aria-pressed="true">Quick ask</button><button type="button" data-cmp="good" aria-pressed="false">Better ask</button></div>
@@ -101,30 +108,31 @@ const V = {
   },
   safe() {
     return `<div class="page"><h1>Stay safe</h1><p class="lead">The more you use Claude for real work, the more this matters. Most trouble comes from sharing the wrong thing or trusting an answer without checking it.</p>
-    <h2>Never paste these</h2><ul class="no">${SAFE_NEVER.map(s => `<li>${s}</li>`).join('')}</ul>
+    ${film('safe')}<h2>Never paste these</h2><ul class="no">${SAFE_NEVER.map(s => `<li>${s}</li>`).join('')}</ul>
     <div class="note"><p>${who() === 'sonya' ? '<b>For you, Sonya:</b> customers trust you with their money details. Practice with a made-up bakery and made-up numbers, and follow your employer\'s rules on AI tools.' : '<b>For you, Arnold:</b> clients will tell you about their health. Keep that on your own private forms. Tell Claude "a client with knee pain", never who it is, and send medical questions to their doctor.'}</p></div>
     <h2>Practice: would you paste it?</h2><div data-game="paste"></div><h2>Practice: use it or check it?</h2><p>Would you use Claude's answer as it is, or check it first?</p><div data-game="trust"></div>${doneBox('sf0', 'I did both practice rounds')}
     <h2>Six habits worth having</h2><div class="kinds">${SAFE_RULES.map(r => `<div><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('')}</div>
     <h2>Set these up once</h2><ul class="checks">${SAFE_SETUP.map(s => `<li><label><input type="checkbox" data-done="${s[0]}" ${isDone(s[0]) ? 'checked' : ''}><span>${s[1]}</span></label></li>`).join('')}</ul>${back()}</div>`;
   },
   path() {
+    if (!S.who) return `<div class="page"><h1>Whose shop?</h1><p class="lead">Pick a door and I'll set up the shelves for you.</p></div><section class="street">${doors()}</section>`;
     const w = who(), all = topics(w);
-    return `<div class="page"><div class="hub"><div><h1>${NAMES[w]}'s shop</h1><p class="lead">Take anything off the shelf, in any order. Each thing you finish helps light up your shop.</p></div>${bulbs(w)}</div>
+    return `<header class="hub"><div class="signboard">${bulbs(w)}<h1>${NAMES[w]}'s shop</h1></div></header><div class="page inside"><p class="lead">Take anything off the shelf, in any order. Each thing you finish helps light up your shop.</p>
     <div class="filters" role="group" aria-label="Choose a shelf"><button type="button" data-shelf="" aria-pressed="true">Everything</button>${all.map(s => `<button type="button" data-shelf="${s[0]}" aria-pressed="false">${s[0]}</button>`).join('')}<button type="button" class="dice" data-surprise>Surprise me</button></div>
-    ${all.map((s, k) => `<section class="shelf c${k}" data-name="${s[0]}"><h2>${s[0]}</h2><ul>${s[1].map(t => `<li><a class="box ${boxDone(t) ? 'ok' : ''}" href="#${t.page || 't-' + t.id}"><span>${t.title}</span>${t.tag ? `<small>${t.tag}</small>` : ''}${boxDone(t) ? '<em>Done</em>' : ''}</a></li>`).join('')}</ul></section>`).join('')}</div>`;
+    ${all.map((s, k) => `<section class="shelf c${k}" data-name="${s[0]}"><h2>${s[0]}</h2>${boxes(s[1])}</section>`).join('')}</div>`;
   },
   topic(id) {
     const all = topics(who()), sh = all.find(s => s[1].some(t => t.id === id)), k = all.indexOf(sh); if (!sh) return V.path();
     const t = sh[1].find(x => x.id === id); 
     return `<div class="page"><p><a href="#path">Back to the shelves</a></p><h1>${t.title}</h1>${t.tag ? `<p class="lead">${t.tag}</p>` : ''}<div>${t.html}</div>${doneBox(id, 'Done. Light it up')}
-    <section class="shelf c${k}"><h2>Also on this shelf</h2><ul>${sh[1].filter(x => x !== t).slice(0, 4).map(x => `<li><a class="box ${boxDone(x) ? 'ok' : ''}" href="#${x.page || 't-' + x.id}"><span>${x.title}</span>${boxDone(x) ? '<em>Done</em>' : ''}</a></li>`).join('')}</ul></section></div>`;
+    <section class="shelf c${k}"><h2>Also on this shelf</h2>${boxes(sh[1].filter(x => x !== t).slice(0, 3))}</section></div>`;
   },
   spinner() {
     return `<div class="page"><h1>Idea spinner</h1><p class="lead">Spin for a small business idea. Keep the parts you like and spin the rest.</p>
     <div class="machine"><div class="reels">${['What', 'Who for', 'So they can'].map((h, i) => `<div class="reel"><h3>${h}</h3><p data-reel="${i}">${spin[i]}</p><button type="button" data-hold="${i}" aria-pressed="${!!held[i]}">${held[i] ? 'Kept' : 'Keep this'}</button></div>`).join('')}</div>
     <button class="btn lever" type="button" data-spin>Spin</button></div><p id="spun" class="spun" aria-live="polite">${sentence()}</p>
     <div class="row"><button class="btn" type="button" data-useidea>Turn this into a plan</button><button class="btn line" type="button" data-askidea>Copy a prompt to test it</button></div>
-    <p>Most spins will be silly. You're looking for the one that makes you say "wait, I know someone who needs that."</p>${back()}</div>`;
+    ${film('plan')}<p>Most spins will be silly. You're looking for the one that makes you say "wait, I know someone who needs that."</p>${back()}</div>`;
   },
   practice() {
     const s = SCENES[who()];
@@ -156,10 +164,12 @@ const V = {
   tools() {
     return `<div class="page"><h1>Power tools</h1><p class="lead">This is where Claude goes from answering questions to doing parts of the job. Add one at a time.</p>
     <div class="kinds">${KINDS.map(k => `<div><h3>${k[0]}</h3><p><b>${k[1]}.</b> ${k[2]}</p><p>${k[3]}</p></div>`).join('')}</div>
-    <h2>What I would set up, ${NAMES[who()]}</h2><ol>${SETUPS[who()].map(s => `<li><b>${s[0]}.</b> ${s[1]}</li>`).join('')}</ol>
+    ${film('tools')}<h2>What to set up first, ${NAMES[who()]}</h2><ol>${SETUPS[who()].map(s => `<li><b>${s[0]}.</b> ${s[1]}</li>`).join('')}</ol>
     <h2>How to add a connector or plugin</h2><ol><li>On your computer, open <a href="https://claude.ai/plugins" target="_blank" rel="noopener">claude.ai/plugins</a>, or click Plugins in the left sidebar.</li><li>Search for the app by name.</li><li>Click Add or Connect, and sign in to that app when it asks.</li><li>Go back to a chat and ask for something small, like "What is on my calendar tomorrow?"</li></ol>
     <p>Buttons move around as Claude is updated. If you can't find something, ask Claude: "Where do I find connectors? Check the help center."</p>
-    <div class="note"><p><b>Before you connect anything:</b> add only what you will use. Let Claude read before you let it change things. Choose the "ask me" option for sending, deleting or paying. You can disconnect at any time from the same page.</p></div>
+    <div class="note"><p><b>Before you connect anything:</b> add only what you will use. Let Claude read before you let it change things. Choose "Always ask" for sending, deleting or paying. You can disconnect at any time from the same page.</p></div>
+    <h2>Who does what</h2><div class="kinds three">${WHO_DOES_WHAT.map(k => `<div><h3>${k[0]}</h3><p>${k[1]}</p></div>`).join('')}</div>
+    <h2>Make your plan last longer</h2><p>Every plan has usage limits. Long chats use them up faster, so start a new chat for each new job. Use a lower effort setting for quick questions and save the higher one for building and planning. Turn off connectors a chat doesn't need.</p>
     <h2>Put a project to work</h2>${promptBox(who() === 'sonya' ? `I'm setting up a project for my app. Interview me, one question at a time, then write project instructions I can paste in. Cover: what the app does, who uses it, how I like things explained, and what to never change without asking me.` : `I'm setting up a project for my personal trainer certification. Interview me, one question at a time, then write project instructions I can paste in. Cover: which exam, when it is, how I learn best, and that my textbook always wins if you disagree with it.`)}
     ${doneBox('to1', 'I set up one of these')}${back()}</div>`;
   },
@@ -311,6 +321,7 @@ document.addEventListener('click', e => {
   else if (d.shop) { t.classList.add('open'); pick(d.shop); setTimeout(() => { location.hash = 'path'; }, 480); }
   else if ('shelf' in d) { $$('[data-shelf]').forEach(b => b.setAttribute('aria-pressed', b === t)); $$('.shelf[data-name]').forEach(s => { s.hidden = !!d.shelf && s.dataset.name !== d.shelf; }); }
   else if ('surprise' in d) { const o = $$('.box:not(.ok)'), b = rnd(o.length ? o : $$('.box')); $$('.shelf').forEach(s => { s.hidden = false; }); b.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); b.classList.add('pick'); setTimeout(() => { location.hash = b.hash; }, calm ? 200 : 1100); }
+  else if (d.play) { const v = $('#v-' + d.play); v.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); v.play().catch(() => {}); }
   else if ('spin' in d) pull();
   else if (d.hold) { held[d.hold] = !held[d.hold]; t.setAttribute('aria-pressed', held[d.hold]); t.textContent = held[d.hold] ? 'Kept' : 'Keep this'; }
   else if ('askidea' in d) copy(`I have an idea for a small business: ${sentence()}\n\nBe honest. Who would actually pay for this, what would they pay, and what's the cheapest way to test it this week? If it's weak, tell me how to twist it into something better.`);

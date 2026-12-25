@@ -25,22 +25,42 @@ const PAGES = [
   ['cheatsheet', 'Cheat sheet', 'Keep handy']
 ];
 
-// What sits on each shelf. ['path', n] is a topic from PATHS, ['move', n] from MOVES,
-// ['lib', 'title'] from LIBRARY, ['page', name, title, description] links to a page.
-const CLAUDE_SHELF = ['Get more from Claude', [['talk'], ['move', 0], ['move', 1], ['move', 2], ['move', 3], ['page', 'prompting', 'Build a strong prompt', 'Fill in the blanks'], ['page', 'tools', 'Projects, connectors, plugins', 'What to set up'], ['page', 'safe', 'Stay safe', 'With two quick games']]];
+// What sits on each shelf. Every shelf holds exactly six boxes so they line up.
+// ['path', n] is a topic from PATHS, ['move', n] from MOVES, ['lib', 'title'] from LIBRARY,
+// ['page', name, title, description] links to a page. The last word is the icon.
+const CLAUDE_SHELVES = [
+  ['Better results', [['talk', 'mic'], ['move', 0, 'copy'], ['move', 4, 'bulb'], ['move', 5, 'file'], ['move', 1, 'list'], ['move', 2, 'eye']]],
+  ['Set Claude up right', [['page', 'prompting', 'Build a strong prompt', 'Fill in the blanks', 'pen'], ['page', 'tools', 'Projects, connectors, plugins', 'What to set up', 'plug'], ['move', 6, 'id'], ['move', 3, 'star'], ['move', 7, 'spin'], ['page', 'safe', 'Stay safe', 'With two quick games', 'shield']]]
+];
 const SHELVES = {
   sonya: [
-    ['Build an app', [['path', 0], ['path', 1], ['path', 2], ['path', 3], ['path', 4], ['lib', 'Fix an error'], ['lib', 'Explain my own app to me'], ['lib', 'Plan a small website']]],
-    ['QuickBooks sessions', [['page', 'practice', 'Handle a nervous customer', 'Play it out'], ['path', 5], ['lib', 'Turn a hard topic into a lesson'], ['lib', 'Follow up after a session']]],
-    ['Start a business', [['page', 'spinner', 'Spin up an idea', 'Three reels, one button'], ['page', 'idea', 'Turn an idea into a plan', 'With a profit calculator'], ['lib', 'Tell me what is wrong with my idea'], ['lib', 'Look at the competition']]],
-    CLAUDE_SHELF
+    ['Build an app', [['path', 0, 'target'], ['path', 1, 'map'], ['path', 2, 'window'], ['path', 3, 'bolt'], ['path', 4, 'person'], ['lib', 'Fix an error', 'wrench']]],
+    ['QuickBooks sessions', [['page', 'practice', 'Handle a nervous customer', 'Play it out', 'chat'], ['path', 5, 'clock'], ['lib', 'Turn a hard topic into a lesson', 'book'], ['lib', 'Follow up after a session', 'mail'], ['lib', 'Build a mini course', 'cap'], ['lib', 'Explain a report in plain words', 'chart']]],
+    ['Start a business', [['page', 'spinner', 'Spin up an idea', 'Three reels, one button', 'spin'], ['page', 'idea', 'Turn an idea into a plan', 'With a profit calculator', 'calc'], ['lib', 'Tell me what is wrong with my idea', 'help'], ['lib', 'Look at the competition', 'search'], ['lib', 'Plan a small website', 'globe'], ['lib', 'What should I ask the accountant?', 'clip']]],
+    ...CLAUDE_SHELVES
   ],
   arnold: [
-    ['Get certified', [['path', 0], ['path', 1], ['lib', 'Make a study schedule'], ['lib', 'Explain it simply']]],
-    ['Work with clients', [['page', 'practice', 'Handle a tricky first client', 'Play it out'], ['path', 2], ['path', 4], ['path', 5], ['lib', 'Practice a client conversation'], ['lib', 'Weekly check-in message']]],
-    ['Start the business', [['page', 'spinner', 'Spin up an idea', 'Three reels, one button'], ['path', 3], ['path', 6], ['page', 'idea', 'Turn an idea into a plan', 'With a profit calculator'], ['lib', 'Post for my neighborhood group'], ['lib', 'Tell me what is wrong with my idea']]],
-    CLAUDE_SHELF
+    ['Get certified', [['path', 0, 'target'], ['path', 1, 'cap'], ['lib', 'Make a study schedule', 'cal'], ['lib', 'Explain it simply', 'book'], ['lib', 'Turn my notes into flashcards', 'copy'], ['lib', 'Give me a mock exam', 'clip']]],
+    ['Work with clients', [['page', 'practice', 'Handle a tricky first client', 'Play it out', 'chat'], ['path', 2, 'person'], ['path', 4, 'file'], ['path', 5, 'gym'], ['lib', 'Practice a client conversation', 'mic'], ['lib', 'Weekly check-in message', 'mail']]],
+    ['Start the business', [['page', 'spinner', 'Spin up an idea', 'Three reels, one button', 'spin'], ['path', 3, 'tag'], ['path', 6, 'star'], ['page', 'idea', 'Turn an idea into a plan', 'With a profit calculator', 'calc'], ['lib', 'Post for my neighborhood group', 'horn'], ['lib', 'Tell me what is wrong with my idea', 'help']]],
+    ...CLAUDE_SHELVES
   ]
+};
+
+const ICONS = {
+  target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 12h.01', map: 'M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14', window: 'M3 4h18v16H3zM3 9h18M6 6.500h.01M9 6.500h.01', bolt: 'M13 2 5 13h6l-1 9 8-12h-6z', person: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-5 4-6 8-6s7 1 8 6', wrench: 'M15 4a5 5 0 0 0-6 6.500L3.500 16 8 20.500l5.500-5.500A5 5 0 0 0 20 9l-3.500 2.500-4-4z',
+  chat: 'M4 5h16v11H11l-5 4v-4H4z', clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.500 2', book: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14', mail: 'M3 5h18v14H3zM3 7l9 6 9-6', cap: 'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0M22 9v6', chart: 'M4 4v16h16M8 16v-4M12 16V8M16 16v-6',
+  spin: 'M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500', calc: 'M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01', help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.500 9.500a2.500 2.500 0 1 1 3.700 2.200c-.8.500-1.200.9-1.200 1.800M12 17h.01', search: 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 21 21', globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18', clip: 'M5 4h14v17H5zM9 4V2.500h6V4M9 11h6M9 15h6',
+  mic: 'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3', copy: 'M8 8h12v12H8zM16 8V4H4v12h4', bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500.6 1.100.6 2.100h5.800c0-1 0-1.600.6-2.100A6 6 0 0 0 12 3z', file: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', list: 'M5 6h.01M9 6h11M5 12h.01M9 12h11M5 18h.01M9 18h11', eye: 'M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  pen: 'M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4', plug: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4', id: 'M3 5h18v14H3zM9 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.500 16.500c.5-2.500 6.500-2.500 7 0M15 10h3M15 14h3', star: 'M12 3l2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200 6.400 20.300 7.600 14 3 9.600l6.300-.8z', shield: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z M8.500 12l2.500 2.500 4.500-5', cal: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', gym: 'M8 12h8M4 9v6M7 6v12M17 6v12M20 9v6', tag: 'M3 4h8l10 10-7 7L3 11zM7.500 8h.01', horn: 'M4 10v4h3l8 5V5L7 10zM18 9c1.500 1.500 1.500 4.500 0 6'
+};
+
+const VIDEOS = {
+  tour: ['The one-minute tour', 'Dibs shows you around.'],
+  ask: ['Better answers', 'Four things to tell Claude, and what to do with the first draft.'],
+  tools: ['Projects, connectors, skills and plugins', 'What each one is for, in plain words.'],
+  safe: ['What stays out of the chat', 'What to keep private and what to double-check.'],
+  plan: ['From a spin to a plan', 'How the spinner and the planner work together.']
 };
 
 const REELS = {
@@ -100,10 +120,14 @@ const INTERVIEW = {
 };
 
 const MOVES = [
-  ['Show it an example', 'One good example teaches Claude more than a paragraph of description. Paste something you like and say what you like about it.', `Here is an example of what I want: [paste it]. What I like about it is [the tone, the length, the layout].\n\nMake a new one for [your topic] in the same style. Don't copy its wording.`],
+  ['Show it a few examples', 'Two or three examples teach Claude more than a page of description. Pick ones that differ a little, so it learns the style and doesn\'t copy one of them.', `Here are examples of what I want.\n\nExample 1: [paste one]\nExample 2: [paste another]\n\nWhat I like about them: [the tone, the length, the layout].\n\nMake a new one for [your topic] in the same style, with fresh wording.`],
   ['Make it plan before it works', 'For anything big, approve the plan first. Fixing a plan takes seconds. Fixing a finished app takes an evening.', `Before you make anything, show me your plan in 5 steps or fewer. Tell me what you're assuming and where I need to decide. Wait for my OK.`],
-  ['Get a second opinion', 'Claude tends to like what you like. Ask it to argue the other side, in a new chat, so it isn\'t defending its own work.', `Someone sent me this and I need an honest review: [paste it]. What are the 3 weakest points? What would a skeptical customer say? Be direct.`],
-  ['Turn a good chat into a reusable skill', 'When a chat goes really well, save how you got there so you don\'t have to explain it again.', `This worked well. Turn what we did into a skill I can reuse: the steps, my preferences and the mistakes to avoid. Ask me about anything that's unclear first.`]
+  ['Get a second opinion', 'Start a new chat for this. A fresh chat hasn\'t spent an hour building the thing, so it reviews with clear eyes.', `Someone sent me this and I need an honest review: [paste it].\n\nWhat are the 3 weakest points? What would a skeptical customer say? Be direct, and tell me what you'd fix first.`],
+  ['Save a job as a skill', 'When a chat goes really well, save how you got there. A skill is a set of instructions Claude can follow again, so you don\'t have to explain it twice.', `This worked well. Turn what we did into a skill I can reuse: the steps, my preferences and the mistakes to avoid. Ask me about anything that's unclear first.`],
+  ['Say why, too', 'Give the reason behind what you ask for. When Claude knows why, it makes better choices about everything you forgot to mention.', `I need [what you want]. It's for [who], and it matters because [the reason].\n\nA good result would [what success looks like].`],
+  ['Paste first, ask last', 'With a long document, put the document at the top and your question at the bottom. Ask for the exact lines behind the answer, so you can check them.', `[paste or attach the document]\n\nFirst, quote the lines that matter for my question. Then answer using only those lines. If the answer isn't in there, say so.\n\nMy question: [your question]`],
+  ['Tell Claude about you once', 'Tired of repeating yourself? Put the basics in your personal instructions and every new chat starts with them. In Claude, open Settings, then Your Claude.', `Help me write my personal instructions for Claude. Interview me, one question at a time, about my work, how I like things explained, and what bugs me in AI answers.\n\nThen write it in under 120 words that I can paste into my settings.`],
+  ['Fix it or start fresh', 'If an answer is close, say exactly what to change. If the chat has gone sideways, a new chat with a better first message is usually faster than arguing.', `Before I start over in a new chat, write the message I should have sent you at the beginning. Include what we decided, what to keep, and what went wrong.`]
 ];
 
 const GAMES = {
@@ -135,8 +159,8 @@ const GAMES = {
 
 const PARTS = [
   ['Ask', 'What do you want made or answered?'],
-  ['Background', 'Who are you, who is it for, what is going on?'],
-  ['Limits', 'What must it include or avoid?'],
+  ['Background', 'Who is it for, what is going on, and why does it matter?'],
+  ['Limits', 'What must it include? What should it do instead of the usual?'],
   ['Format', 'A list, an email, a table? How long?']
 ];
 
@@ -244,6 +268,8 @@ const SETUPS = {
   ]
 };
 
+const WHO_DOES_WHAT = [['Hand it to Claude', 'First drafts, lists of options, explaining, summarizing, building a rough version, practice conversations.'], ['Do it together', 'Pricing, planning, lessons and programs. Claude drafts, you decide.'], ['Keep it yourself', 'Final decisions, anything about someone\'s health or taxes, and the relationship with your customer.']];
+
 const SAFE_NEVER = ['Passwords, PINs or the codes texted to your phone', 'Social Security, card, bank account or ID numbers', "Customers' or clients' names together with their money or health details", 'Anything your employer has told you to keep private'];
 
 const SAFE_RULES = [
@@ -281,6 +307,10 @@ const LIBRARY = [
   ['Plan my week', 'business', `I have [hours] this week for my business. My list is: [tasks]. Pick the 3 that bring me closer to a paying customer, put them on specific days, and tell me what to ignore for now.`],
   ['Understand a letter or bill', 'everyday', `I'm attaching a letter. Tell me in plain English what it says, what I have to do and by when. Quote the line that shows the deadline. Tell me if anything looks like a scam.`],
   ['Compare before I buy', 'everyday', `I want to buy [item] for [use], under [budget]. Search for current options, compare 3 with links, and recommend one. Tell me what people don't like about it.`],
+  ['Build a mini course', 'sonya', `Plan a 3-part mini course that teaches [type of business] owners [skill, like sending invoices]. Each part is 20 minutes. For each one, give me the goal, one demo with made-up numbers, one thing they practice, and how I'll know they got it.`],
+  ['Explain a report in plain words', 'sonya', `Explain a [report name, like profit and loss] to someone who has never seen one. Make up a small bakery with simple numbers, show the report, and walk through it line by line. Then give me 3 questions an owner should ask when they read theirs.`],
+  ['Turn my notes into flashcards', 'arnold', `Here are my notes on [topic]: [paste or attach them].\n\nMake 15 flashcards from these notes only. Mix definitions with real training situations. If something in my notes looks wrong, point it out so I can check my textbook.`],
+  ['Give me a mock exam', 'arnold', `Give me a 20-question multiple-choice practice exam on [topics] for my [certification]. Wait until I've answered them all before you mark it. Then show my score, explain each miss, and tell me which topic to study next.`],
   ['Get my computer to behave', 'everyday', `I'm on a [Mac or Windows] computer and [what's happening]. Give me one step at a time and wait for me to say it worked before the next one.`]
 ];
 
