@@ -34,15 +34,22 @@ function topic(t0, w) {
 function build(kind, a, b, c, w) {
   if (kind === 'path') { const p = PATHS[w].steps[a]; return { id: 'pa' + a, title: p.t, tag: p.tag, html: p.p + promptBox(p.prompt) + (p.end || '') }; }
   if (kind === 'move') { const m = MOVES[a]; return { id: 'mv' + a, title: m[0], html: `<p>${m[1]}</p>${promptBox(m[2])}` }; }
+  if (kind === 'work') { const k = WORKSHOPS[a]; return { id: 'ws' + a, title: k.title, tag: k.tag, html: k.html + (EXTRA[k.extra] ? EXTRA[k.extra]() : '') + k.prompts.map(p => promptBox(p[1], p[0])).join('') + `<div class="note tip"><p><b>Good to know:</b> ${k.how}</p></div>` + (k.end || '') }; }
   if (kind === 'talk') return { id: 'iv', title: 'Let Claude interview you', html: `<p>Good when you know you want help but can't say with what. Answer its questions and it will tell you where to begin.</p>${promptBox(INTERVIEW[w])}` };
   if (kind === 'lib') { const i = LIBRARY.findIndex(l => l[0] === a), l = LIBRARY[i]; return { id: 'lb' + i, title: l[0], html: promptBox(l[2]) }; }
   return { id: 'pg-' + a, page: a, title: b, tag: c, ids: PAGE_DONE[a] };
 }
+const EXTRA = {
+  sites: () => `<h2>Good ones to start with</h2><ul>${SITES.map(x => `<li><a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a>: ${x[2].toLowerCase()}</li>`).join('')}</ul>`,
+  table: () => `<div class="sources">${SITES.map(x => `<div><h3><a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a></h3><p><b>${x[2]}</b></p><p>${x[3]}</p></div>`).join('')}</div>`,
+  voice: () => `<div class="hear"><div><h3>Written for the eye</h3><p>"In this video, I am going to explain the various features that are available on this website."</p><audio controls preload="none" src="voice-flat.mp3"></audio></div><div><h3>Written for the ear</h3><p>"Got an idea? <b>Good.</b> Pick a door... and let's build it."</p><audio controls preload="none" src="voice-ear.mp3"></audio></div></div>`,
+  pads: () => `<div class="pads">${['click', 'door', 'box', 'copy', 'done', 'card', 'right', 'wrong'].map(k => `<button type="button" data-pad="${k}">${SOUNDS[k][0]}</button>`).join('')}</div>`
+};
 const topics = w => SHELVES[w].map(([name, list]) => [name, list.map(t => topic(t, w))]);
 const boxDone = (t, w = who()) => (t.ids || [t.id]).every(id => S.done[w][id]);
 const idsFor = w => { const keep = copies; const ids = topics(w).flatMap(s => s[1]).flatMap(t => t.ids || [t.id]); copies = keep; return [...new Set([...ids, ...SAFE_SETUP.map(s => s[0])])]; };
 const boxes = list => `<ul>${list.map(t => `<li><a class="box ${boxDone(t) ? 'ok' : ''}" href="#${t.page || 't-' + t.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[t.icon]}"/></svg><span><b>${t.title}</b>${t.tag ? `<small>${t.tag}</small>` : ''}</span>${boxDone(t) ? '<em>Done</em>' : ''}</a></li>`).join('')}</ul>`;
-const film = id => `<figure class="film"><video id="v-${id}" controls preload="none" playsinline poster="${id}.jpg?v=7" src="${id}.mp4?v=7"></video><figcaption><b>${VIDEOS[id][0]}</b> ${VIDEOS[id][1]}</figcaption></figure>`;
+const film = id => `<figure class="film"><video id="v-${id}" controls preload="none" playsinline poster="${id}.jpg?v=8" src="${id}.mp4?v=8"></video><figcaption><b>${VIDEOS[id][0]}</b> ${VIDEOS[id][1]}</figcaption></figure>`;
 const bulbs = w => { const n = litCount(w); return `<div class="bulbs" role="img" aria-label="${n} of ${LIGHTS} shop lights are on">${Array.from({ length: LIGHTS }, (_, i) => `<i class="${i < n ? 'lit' : ''}"></i>`).join('')}</div>`; };
 
 function toast(html) {
@@ -55,6 +62,7 @@ async function copy(text) {
     const a = document.createElement('textarea'); a.value = text; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select();
     try { ok = document.execCommand('copy'); } catch {} a.remove();
   }
+  sfx(ok ? 'copy' : 'wrong');
   toast(ok ? 'Copied. Now paste it into Claude.<a href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a>' : 'Your browser blocked copying. Select the text and copy it yourself.');
 }
 
@@ -86,6 +94,7 @@ const V = {
     <div class="page letter"><div>${LETTER.text.map(p => `<p>${p}</p>`).join('')}<p class="sign">${LETTER.sign}</p></div>
     <div><h2 style="margin-top:0">${picked ? 'Where to go' : 'What is inside'}</h2><ul class="steps-mini" style="margin-top:.8rem">
       <li><a href="#path"><b>Your shelves</b>Browse by topic and take what you need</a></li>
+      <li><a href="#workshops"><b>Workshops</b>Add real photos, voices, sounds and video to what you build</a></li>
       <li><a href="#spinner"><b>Idea spinner</b>Three reels, hundreds of small business ideas</a></li>
       <li><a href="#practice"><b>Tricky customer</b>Pick your replies and see how it goes</a></li>
       <li><a href="#challenge"><b>10-minute challenges</b>Draw a card and try it with Claude</a></li></ul></div></div>`;
@@ -126,6 +135,10 @@ const V = {
     const t = sh[1].find(x => x.id === id); 
     return `<div class="page"><p><a href="#path">Back to the shelves</a></p><h1>${t.title}</h1>${t.tag ? `<p class="lead">${t.tag}</p>` : ''}<div>${t.html}</div>${doneBox(id, 'Done. Light it up')}
     <section class="shelf c${k}"><h2>Also on this shelf</h2>${boxes(sh[1].filter(x => x !== t).slice(0, 3))}</section></div>`;
+  },
+  workshops() {
+    const w = who(), list = topics(w).find(x => x[0] === 'Make it real')[1];
+    return `<div class="page"><h1>Workshops</h1><p class="lead">This is the hands-on stuff: real photos, voices, sounds, videos, and getting it all online. It's also how most of this site got made.</p><section class="shelf c3"><h2>Make it real</h2>${boxes(list)}</section>${back()}</div>`;
   },
   spinner() {
     return `<div class="page"><h1>Idea spinner</h1><p class="lead">Spin for a small business idea. Keep the parts you like and spin the rest.</p>
@@ -236,7 +249,7 @@ function game(el) {
     const it = g.items[i];
     el.innerHTML = `<div class="game"><p class="count">${i + 1} of ${g.items.length}</p><p class="q">${esc(it[0])}</p><div class="row" style="margin:0">${g.choices.map((c, k) => `<button class="btn line" type="button" data-k="${k}">${c}</button>`).join('')}</div><div aria-live="polite"></div></div>`;
     $$('[data-k]', el).forEach(b => b.onclick = () => {
-      const ok = +b.dataset.k === it[1]; right += ok; $$('[data-k]', el).forEach(x => { x.disabled = true; if (+x.dataset.k === it[1]) { x.classList.remove('line'); x.style.opacity = 1; } });
+      const ok = +b.dataset.k === it[1]; right += ok; sfx(ok ? 'right' : 'wrong'); $$('[data-k]', el).forEach(x => { x.disabled = true; if (+x.dataset.k === it[1]) { x.classList.remove('line'); x.style.opacity = 1; } });
       $('[aria-live]', el).innerHTML = `<div class="verdict"><p><b>${ok ? 'Right.' : `Better answer: ${g.choices[it[1]].toLowerCase()}.`}</b> ${esc(it[2])}</p><button class="btn" type="button">${i === g.items.length - 1 ? 'See how I did' : 'Next one'}</button></div>`;
       const nb = $('.verdict button', el); nb.onclick = () => { i++; ask(); }; nb.focus({ preventScroll: true });
     });
@@ -255,7 +268,7 @@ function pull() {
   R.forEach((list, i) => { if (held[i]) return; let v; do v = rnd(list); while (v === spin[i]); spin[i] = v; });
   const finish = () => { $$('[data-reel]').forEach(el => { el.textContent = spin[el.dataset.reel]; el.classList.remove('go'); }); if ($('#spun')) { $('#spun').textContent = sentence(); $('[data-spin]').disabled = false; } mark('sp'); };
   if (calm) return finish();
-  $$('[data-reel]').forEach(el => { const i = +el.dataset.reel; if (held[i]) return; el.classList.add('go'); const t = setInterval(() => { el.textContent = rnd(R[i]); }, 70); setTimeout(() => { clearInterval(t); el.textContent = spin[i]; el.classList.remove('go'); }, 500 + i * 350); });
+  $$('[data-reel]').forEach(el => { const i = +el.dataset.reel; if (held[i]) return; el.classList.add('go'); const t = setInterval(() => { el.textContent = rnd(R[i]); if (!R.some((_, j) => j < i && !held[j]) || Math.random() < .3) sfx('tick'); }, 70); setTimeout(() => { clearInterval(t); el.textContent = spin[i]; el.classList.remove('go'); sfx('land'); }, 500 + i * 350); });
   setTimeout(finish, 1300);
 }
 function scene() {
@@ -268,7 +281,7 @@ function scene() {
     const t = s.turns[i], opts = t[1].map((o, k) => k);
     el.innerHTML = `<div class="chat">${log.join('')}<p class="them"><b>${s.who}</b>${esc(t[0])}</p><div class="replies">${opts.map(k => `<button type="button" data-r="${k}">${esc(t[1][k][0])}</button>`).join('')}</div></div>`;
     $$('[data-r]', el).forEach(b => b.onclick = () => {
-      const o = t[1][+b.dataset.r]; pts += o[1];
+      const o = t[1][+b.dataset.r]; pts += o[1]; sfx(['wrong', 'almost', 'right'][o[1]]);
       log.push(`<p class="them"><b>${s.who}</b>${esc(t[0])}</p><p class="me">${esc(o[0])}</p><p class="coach"><b>${['Not that one.', 'Close.', 'Great answer.'][o[1]]}</b> ${esc(o[2])}</p>`); i++; show();
       const c = $$('.coach', el).pop(); c.tabIndex = -1; c.focus({ preventScroll: true }); $('.replies,.ending', el).scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
     });
@@ -294,7 +307,7 @@ function mark(id, party) { if (!isDone(id)) { S.done[who()][id] = 1; save(); chr
 let base = 0, page = '';
 function chrome() {
   document.body.className = S.who; document.documentElement.classList.toggle('big', S.big);
-  $('#size-btn').textContent = S.big ? 'Make text smaller' : 'Make text bigger'; $('#size-btn').setAttribute('aria-pressed', S.big);
+  soundOn = !S.mute; $('#sound-btn').textContent = soundOn ? 'Turn sounds off' : 'Turn sounds on'; $('#size-btn').textContent = S.big ? 'Make text smaller' : 'Make text bigger'; $('#size-btn').setAttribute('aria-pressed', S.big);
   $('.who').innerHTML = Object.keys(NAMES).map(k => `<button type="button" data-who="${k}" aria-pressed="${S.who === k}">${NAMES[k]}</button>`).join('');
   const ids = idsFor(who()), n = ids.filter(isDone).length;
   $('#progress').innerHTML = S.who ? `${n} of ${ids.length} things done<div class="bar"><i style="width:${n / ids.length * 100}%"></i></div>` : 'Choose your name to save your progress.';
@@ -313,7 +326,12 @@ function draw(keep) {
 function pick(w) { S.who = w; save(); }
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
+  const t = e.target.closest('button,a,summary'); if (!t) return; const d = t.dataset;
+  if (t.tagName === 'SUMMARY') return sfx('open');
+  if (d.pad) { const was = soundOn; soundOn = true; sfx(d.pad); soundOn = was; t.classList.remove('hit'); void t.offsetWidth; t.classList.add('hit'); return; }
+  if (t.id === 'sound-btn') { S.mute = soundOn; soundOn = !soundOn; save(); chrome(); return sfx('click'); }
+  // these play their own sound once we know the result
+  if (!(d.copy || d.text || d.k || d.r || 'spin' in d || 'didit' in d)) sfx(d.shop ? 'door' : t.classList.contains('box') || d.shelf !== undefined ? 'box' : 'draw' in d || 'surprise' in d ? 'card' : 'click');
   if (t.classList.contains('skip')) { e.preventDefault(); $('#main-content').focus(); }
   else if (d.copy) copy(copies[+d.copy]);
   else if (d.text) copy(d.text);
@@ -327,7 +345,7 @@ document.addEventListener('click', e => {
   else if ('askidea' in d) copy(`I have an idea for a small business: ${sentence()}\n\nBe honest. Who would actually pay for this, what would they pay, and what's the cheapest way to test it this week? If it's weak, tell me how to twist it into something better.`);
   else if ('useidea' in d) { const I = S.idea[who()]; if (Object.values(I).some(Boolean) && !d.sure) { d.sure = 1; t.textContent = 'Click again to replace your current plan'; } else { S.idea[who()] = { idea: sentence(), who: spin[1] }; S.step[who()] = 0; IDEA.forEach((_, i) => delete S.done[who()]['id' + i]); save(); location.hash = 'idea'; } }
   else if ('draw' in d) { const n = CHALLENGES[who()].length + CHALLENGES.both.length; let c; do c = Math.floor(Math.random() * n); while (c === card); card = c; deck(); }
-  else if ('didit' in d) { S.wins = { ...S.wins, [who()]: (S.wins?.[who()] || 0) + 1 }; save(); $('#tally').textContent = tally(); t.disabled = true; const b = t.getBoundingClientRect(); burst(b.x + b.width / 2, b.y); }
+  else if ('didit' in d) { S.wins = { ...S.wins, [who()]: (S.wins?.[who()] || 0) + 1 }; save(); sfx('done'); $('#tally').textContent = tally(); t.disabled = true; const b = t.getBoundingClientRect(); burst(b.x + b.width / 2, b.y); }
   else if (d.cmp) { $$('[data-cmp]').forEach(b => b.setAttribute('aria-pressed', b === t)); drawCompare(d.cmp); }
   else if (d.step) { S.step[who()] = +d.step; save(); draw(true); $('.steps').scrollIntoView({ block: 'start' }); }
   else if ('example' in d) { S.idea[who()] = { ...EXAMPLES[who()] }; save(); draw(true); toast('Example added. Type over it with your own idea.'); }
@@ -339,7 +357,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const t = e.target, d = t.dataset;
-  if (d.done) { S.done[who()][d.done] = t.checked ? 1 : 0; if (!t.checked) delete S.done[who()][d.done]; else { const q = t.getBoundingClientRect(); burst(q.x, q.y); } const n = $(`[data-num="${d.done}"]`); if (n) { n.classList.toggle('ok', t.checked); n.textContent = t.checked ? '✓' : $$('[data-num]').indexOf(n) + 1; } const b = $('.steps [aria-current]'); if (b) b.classList.toggle('ok', t.checked); chrome(); }
+  if (d.done) { S.done[who()][d.done] = t.checked ? 1 : 0; if (!t.checked) delete S.done[who()][d.done]; else { const q = t.getBoundingClientRect(); burst(q.x, q.y); } sfx(t.checked ? 'done' : 'undo'); const n = $(`[data-num="${d.done}"]`); if (n) { n.classList.toggle('ok', t.checked); n.textContent = t.checked ? '✓' : $$('[data-num]').indexOf(n) + 1; } const b = $('.steps [aria-current]'); if (b) b.classList.toggle('ok', t.checked); chrome(); }
   else if (d.idea) { S.idea[who()][d.idea] = t.value; drawMoney(); drawIdeaPrompt(); }
   else if (d.ask) { S.ask[who()][d.ask] = t.value.trim(); drawBuilt(); }
   else if ('askfirst' in d) { S.ask[who()].first = t.checked; drawBuilt(); }

@@ -13,6 +13,7 @@ const LETTER = {
 const PAGES = [
   ['welcome', 'Welcome', ''],
   ['path', 'My shop', ''],
+  ['workshops', 'Workshops', ''],
   ['spinner', 'Idea spinner', 'Play'],
   ['practice', 'Tricky customer', 'Play'],
   ['challenge', '10-minute challenges', 'Play'],
@@ -27,9 +28,10 @@ const PAGES = [
 
 // What sits on each shelf. Every shelf holds exactly six boxes so they line up.
 // ['path', n] is a topic from PATHS, ['move', n] from MOVES, ['lib', 'title'] from LIBRARY,
-// ['page', name, title, description] links to a page. The last word is the icon.
+// ['work', n] is a workshop from WORKSHOPS. ['page', name, title, description] links to a page. The last word is the icon.
 const CLAUDE_SHELVES = [
-  ['Better results', [['talk', 'mic'], ['move', 0, 'copy'], ['move', 4, 'bulb'], ['move', 5, 'file'], ['move', 1, 'list'], ['move', 2, 'eye']]],
+  ['Make it real', [['work', 0, 'key'], ['work', 1, 'photo'], ['work', 2, 'mic'], ['work', 3, 'speaker'], ['work', 4, 'film'], ['work', 5, 'rocket']]],
+  ['Better results', [['talk', 'chat'], ['move', 0, 'copy'], ['move', 4, 'bulb'], ['move', 5, 'file'], ['move', 1, 'list'], ['move', 2, 'eye']]],
   ['Set Claude up right', [['page', 'prompting', 'Build a strong prompt', 'Fill in the blanks', 'pen'], ['page', 'tools', 'Projects, connectors, plugins', 'What to set up', 'plug'], ['move', 6, 'id'], ['move', 3, 'star'], ['move', 7, 'spin'], ['page', 'safe', 'Stay safe', 'With two quick games', 'shield']]]
 ];
 const SHELVES = {
@@ -48,6 +50,7 @@ const SHELVES = {
 };
 
 const ICONS = {
+  key: 'M8 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 12h9v3.500M17 12v3', photo: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.500 9h.01', speaker: 'M4 9.500v5h3.500L13 19V5L7.500 9.500zM16 9c1.500 1.500 1.500 4.500 0 6M18.500 6.500c3 3 3 8 0 11', film: 'M3 5h18v14H3zM10 9l5 3-5 3z', rocket: 'M12 3c4 2 5 6 5 10l-2 3H9l-2-3c0-4 1-8 5-10zM7 12l-3 4 4 .5M17 12l3 4-4 .5M12 9h.01M10 19l2 2 2-2',
   target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 12h.01', map: 'M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14', window: 'M3 4h18v16H3zM3 9h18M6 6.500h.01M9 6.500h.01', bolt: 'M13 2 5 13h6l-1 9 8-12h-6z', person: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-5 4-6 8-6s7 1 8 6', wrench: 'M15 4a5 5 0 0 0-6 6.500L3.500 16 8 20.500l5.500-5.500A5 5 0 0 0 20 9l-3.500 2.500-4-4z',
   chat: 'M4 5h16v11H11l-5 4v-4H4z', clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.500 2', book: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14', mail: 'M3 5h18v14H3zM3 7l9 6 9-6', cap: 'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0M22 9v6', chart: 'M4 4v16h16M8 16v-4M12 16V8M16 16v-6',
   spin: 'M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500', calc: 'M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01', help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.500 9.500a2.500 2.500 0 1 1 3.700 2.200c-.8.500-1.200.9-1.200 1.800M12 17h.01', search: 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 21 21', globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18', clip: 'M5 4h14v17H5zM9 4V2.500h6V4M9 11h6M9 15h6',
@@ -62,6 +65,49 @@ const VIDEOS = {
   safe: ['What stays out of the chat', 'What to keep private and what to double-check.'],
   plan: ['From a spin to a plan', 'How the spinner and the planner work together.']
 };
+
+
+// Hands-on workshops. "how" says how this very site did it.
+const SITES = [
+  ['Pixabay', 'https://pixabay.com', 'Photos, video, music and sound effects', 'Free, and you don\'t have to give credit. Don\'t resell a file as it is.'],
+  ['Pexels', 'https://www.pexels.com', 'Photos and video', 'Free, and you don\'t have to give credit. Don\'t suggest the people in them endorse you.'],
+  ['Unsplash', 'https://unsplash.com', 'Photos', 'Free to use, business included. Credit is appreciated.'],
+  ['Freesound', 'https://freesound.org', 'Sound effects', 'Check each sound. CC0 is free to use, Attribution needs credit, and Noncommercial is off limits for a business. You need a free account.'],
+  ['Wikimedia Commons', 'https://commons.wikimedia.org', 'Photos, maps, diagrams and history', 'Every file has its own license. Read it on the file\'s page.']
+];
+const WORKSHOPS = [
+  { title: 'Give Claude approved sites', icon: 'key', tag: 'Do this one first', extra: 'sites',
+    html: `<p>When Claude builds a file or an app, it can only download from websites you allow. That's why it sometimes says it can't get a photo. You fix it once, in settings.</p>
+    <ol><li>On your computer, open <b>Settings</b>, then <b>Capabilities</b>.</li><li>Turn on <b>Use the internet while making files</b>.</li><li>Next to <b>Allowed websites</b>, click <b>Manage</b>.</li><li>Pick <b>Standard download sites only</b>. That covers GitHub and the usual places code comes from.</li><li>Under <b>Add a website</b>, add the sites you trust, one at a time.</li><li>Start a new chat and try it.</li></ol>
+    <p>The Free plan has the internet switch but no list of allowed websites. On Free, download the file yourself and attach it to the chat. That works every time.</p>
+    <div class="note"><p><b>Keep the list short.</b> "Any website" is easier, but a small list means a sneaky web page can't talk Claude into sending your files somewhere strange.</p></div>`,
+    prompts: [['Find out what to add', `I want you to use photos and sounds from [Pixabay] in things you build for me.\n\nTry downloading one small test file from there. If it's blocked, tell me the exact website addresses to add in my settings, including any separate address the files are stored on. Don't try to get around the block.`]],
+    how: 'Photo sites often keep the actual files at a second address, such as cdn.pixabay.com or images.pexels.com. If the main site is allowed and it still fails, that second address is usually why.' },
+  { title: 'Use real photos and video', icon: 'photo', tag: 'And stay out of trouble', extra: 'table',
+    html: `<p>Real photos make a small business look real. But "I found it on Google" isn't permission. Use sites that say you can, and keep a note of where each one came from.</p>`,
+    prompts: [['Find photos that fit', `Find 5 photos for [my website about small business bookkeeping] on Pixabay or Pexels.\n\nThe look I want: [warm, real people, natural light]. Avoid anything that looks staged.\n\nFor each one, give me the link, why it fits, and what its license allows. Wait for me to choose before you download any.`], ['Put them in and keep the receipts', `Use the photos I picked. Shrink them so the page loads fast, and write a short description of each for people who can't see it.\n\nThen make a credits list with the file name, the link, who made it and the license.`]],
+    how: 'Your own phone photos are the best ones of all. Nobody else has them, and you already own them. Ask before you post a customer or client.' },
+  { title: 'Add a voice like Dibs', icon: 'mic', tag: 'Hear the difference inside', extra: 'voice',
+    html: `<p>Dibs' voice is a free one called <b>Kokoro</b>. It turns writing into speech, it's free for business use, and Claude can run it for you. Allow <b>Standard download sites</b> first, because that's how Claude fetches it.</p><p>The voice is only half of it. The other half is writing words that are meant to be said out loud. Listen:</p>`,
+    prompts: [['Write it for the ear', `Write a [60-second] script about [topic] for [who's listening]. It will be read out loud, so write it the way people talk.\n\nPut one idea on each line. Keep most sentences under 12 words, and use contractions. Start with a hook, not a welcome. Mark a one-second pause with (beat) and put the word to stress in bold.\n\nAim for about 145 words a minute.`], ['Turn it into a voice', `Turn this script into a voice recording using the free Kokoro voice model.\n\nFirst make a 10-second sample in 3 different voices so I can choose. Then record the whole script in the one I pick. Turn each (beat) into a real one-second pause and lean on the bold words. Give me an MP3.\n\n[paste your script]`], ['Fix the bits that sound off', `The part where it says "[the phrase]" sounds [rushed, flat, robotic]. Fix only that part. Keep the speed and everything else the same.`]],
+    how: 'Dibs took four tries. What helped most was telling Claude exactly which part was off. "Make it better" changes everything. "Only these words" changes the right thing.',
+    end: '<div class="note stop"><p><b>Whose voice is it?</b> Never copy a real person\'s voice without their clear permission. If someone could think a real person is talking, tell them it\'s an AI voice.</p></div>' },
+  { title: 'Add sounds to clicks', icon: 'speaker', tag: 'Tap the pads', extra: 'pads',
+    html: `<p>Small sounds make an app feel finished. The trick is to match the sound to what happened: a soft click for a button, a bright chime for a win. Tap these. They're the real sounds from this site:</p>`,
+    prompts: [['Sounds made in code', `Add sound effects to my app. Make them in code with the Web Audio API, so there are no files to download.\n\nMatch each sound to the action: a soft click for buttons, a chime when something is finished, a low gentle tone for a wrong answer. Keep them short and quiet.\n\nAdd a button to turn sound off, and remember the choice.`], ['Real recorded sounds', `Find a [shop bell] sound on Pixabay or Freesound that I can use in a business app. Give me 3 choices with links and tell me the license for each. Use the one I pick when [someone opens the door].`]],
+    how: 'Every click on this site is made in code. No downloads, no licenses, and the page stays fast. Always give people an off switch.' },
+  { title: 'Make a how-to video', icon: 'film', tag: 'Like the tour',
+    html: `<p>The videos here weren't filmed with a camera. Claude took pictures of the real site, moved a pretend mouse across them, and lined it all up with Dibs' voice. You can do the same for an app or a service.</p>
+    <ol><li>Write the script first. Every picture should match a line in it.</li><li>Record the voice, so you know how long each line takes.</li><li>Have Claude take real screenshots of your app.</li><li>Look at a few still frames before it makes the whole video.</li><li>Watch it once with the sound on and once with it off.</li></ol>`,
+    prompts: [['Make the video', `Make a [45-second] how-to video for [my app]. Use real screenshots of it, not drawings of what it might look like.\n\nShow a mouse pointer clicking what the voice is talking about. Zoom in so it's readable on a phone, and add captions. I'll give you the script and the voice recording.\n\nBefore you make the full video, show me 6 still frames so I can fix things early.`]],
+    how: 'Keep each video under a minute and about one thing. Five short ones get watched. One long one doesn\'t.' },
+  { title: 'Put your site online', icon: 'rocket', tag: 'Free, with GitHub',
+    html: `<p>This site lives on GitHub Pages, which is free. You upload the files, GitHub gives you a link, and anyone can open it.</p>
+    <ol><li>Make a free account at <a href="https://github.com" target="_blank" rel="noopener">github.com</a>. Your username shows up in the link, so choose one you'd put on a business card.</li><li>Make a new <b>public</b> repository. That's GitHub's word for a project folder.</li><li>Upload your files. The main page has to be called <b>index.html</b>.</li><li>Open <b>Settings</b>, then <b>Pages</b>. Under Branch, choose <b>main</b> and save.</li><li>Wait a couple of minutes, then open your link on your phone too.</li></ol>`,
+    prompts: [['Get it ready to upload', `Get my site ready for GitHub Pages. Give me the finished files with the main page named index.html, and make sure all the pictures and links still work once it's uploaded.\n\nThen walk me through uploading it, one step at a time. Wait for me to say it worked before the next step.`], ['Check it before you share it', `Here's my live site: [link]. Check it like a first-time visitor on a phone. Look for broken links, missing pictures, slow pages and anything confusing. List the problems, worst first.`]],
+    how: 'You can also let Claude do the clicking if you use Claude in Chrome. You stay in charge of passwords.',
+    end: '<div class="note stop"><p><b>Public means public.</b> Anyone can read everything you upload. Leave out passwords, secret keys and customer information.</p></div>' }
+];
 
 const REELS = {
   sonya: [
@@ -321,6 +367,7 @@ const FIX = [
   ['It misunderstood what I want', 'Correct it once. If it keeps going the wrong way, start a new chat with a better first message.', `That's not what I meant. I want [what you want], not [what it did]. Tell me what you think I'm asking before you start.`],
   ['It has started mixing things up', 'Very long chats get muddled. Move to a new one and take a summary with you.', `Summarize what we've decided and what's left to do, so I can paste it into a new chat.`],
   ['It changed something in my app I liked', 'Tell it exactly what to put back.', `Put [the part] back the way it was. From now on, change only what I ask for and tell me what you changed.`],
+  ['It says it can\'t reach a website', 'It can only download from sites you allow. The first workshop shows you the setting. Or download the file yourself and attach it.', `Which exact website addresses do you need me to allow for this? If it's only one or two files, tell me what to download and I'll attach them.`],
   ['It doesn\'t sound like me', 'Give it something you wrote.', `This doesn't sound like me. Here is something I wrote: [paste a message or email]. Rewrite it to match.`],
   ['It says I\'ve hit a limit', 'Every plan has a usage limit, and it resets. The message tells you when. Wait, or do another step on this site in the meantime.', '']
 ];
